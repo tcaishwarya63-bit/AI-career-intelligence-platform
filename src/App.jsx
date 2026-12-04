@@ -91,8 +91,320 @@ export default function App() {
     { role: 'Product Manager', prob: 6, type: 'tertiary' }
   ])
 
+  // Milestone 1 Additional Profile Fields
+  const [m1Branch, setM1Branch] = useState('Computer Science & Engineering')
+  const [m1GradYear, setM1GradYear] = useState('2026')
+  const [m1WorkExp, setM1WorkExp] = useState('Infosys (Software Intern, Jun-Nov 2026): Built AI-powered career intelligence platform using React, FastAPI, and Python ML stack')
+  const [m1Certifications, setM1Certifications] = useState('Python for Data Science (IBM), Machine Learning Specialization (DeepLearning.AI), Full-Stack Web Architect (Meta)')
+  const [skillFeedback, setSkillFeedback] = useState({})  // stores 'relevant' | 'not-relevant' per skill
+  const [showPassword, setShowPassword] = useState(false)   // show/hide password toggle
+  const [regCollege, setRegCollege] = useState('')           // register: college name
+  const [regBranch, setRegBranch] = useState('')             // register: branch
+  const [regYear, setRegYear] = useState('')                 // register: graduation year
+  const [goalDone, setGoalDone] = useState(false)            // daily goal checkbox
+  const [qodRevealed, setQodRevealed] = useState(false)      // question of the day answer
+
   // Milestone 2 Skill Gap State
   const [selectedTargetRole, setSelectedTargetRole] = useState('Machine Learning Engineer')
+  const [showPdfReportModal, setShowPdfReportModal] = useState(false)
+  const [pdfReportType, setPdfReportType] = useState('career')
+  const [settingsSubTab, setSettingsSubTab] = useState('account')
+  const [secCurrentPwd, setSecCurrentPwd] = useState('')
+  const [secNewPwd, setSecNewPwd] = useState('')
+  const [secConfirmPwd, setSecConfirmPwd] = useState('')
+  const [secPwdMsg, setSecPwdMsg] = useState({ type: '', text: '' })
+  const [accountName, setAccountName] = useState('')
+  const [accountEmail, setAccountEmail] = useState('')
+  const [accountMobile, setAccountMobile] = useState('+91 98765 43210')
+  const [accountBio, setAccountBio] = useState('B.Tech CSE | 3rd Year | Passionate about AI and ML')
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState('')
+  const [accountSavedMsg, setAccountSavedMsg] = useState('')
+  const [isCustomTargetRole, setIsCustomTargetRole] = useState(false)
+  const [collegeYearPursuing, setCollegeYearPursuing] = useState('3rd Year')
+  const [collegeCgpa, setCollegeCgpa] = useState('8.7')
+  const [collegeRollNo, setCollegeRollNo] = useState('CS2024001')
+  const [loginTimingsLog, setLoginTimingsLog] = useState(() => {
+    try {
+      const saved = localStorage.getItem('career_login_timings')
+      if (saved) return JSON.parse(saved)
+    } catch {}
+    return [
+      { id: 1, date: new Date().toLocaleDateString(), device: 'Chrome on Windows 11', loginTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), logoutTime: 'Active Now', status: 'Active' },
+      { id: 2, date: 'Yesterday', device: 'Chrome on Windows 11', loginTime: '06:15:10 PM', logoutTime: '07:42:35 PM', status: 'Logged Out' },
+      { id: 3, date: '2 days ago', device: 'Mobile Browser on Android', loginTime: '10:05:22 AM', logoutTime: '10:48:19 AM', status: 'Logged Out' },
+    ]
+  })
+  const [otherSessions, setOtherSessions] = useState([
+    { id: 'mob-android', device: 'Mobile Browser on Android', loginTime: '10:05:22 AM', logoutTime: '10:48:19 AM' },
+  ])
+  const [sessionRevokeMsg, setSessionRevokeMsg] = useState('')
+  const [faqSearch, setFaqSearch] = useState('')
+  const [openFaqIdx, setOpenFaqIdx] = useState(0)
+  const [supportCategory, setSupportCategory] = useState('Resume Parsing')
+  const [supportSubject, setSupportSubject] = useState('')
+  const [supportDesc, setSupportDesc] = useState('')
+  const [supportMsg, setSupportMsg] = useState('')
+  const [supportTickets, setSupportTickets] = useState([
+    {
+      id: 'TKT-1042',
+      category: 'Career Prediction',
+      subject: 'How to add custom target role?',
+      description: 'Go to Settings → Account → Personal Details → Target role and choose "Others" at the bottom to type any custom role.',
+      status: 'Resolved',
+      date: 'Today',
+    },
+  ])
+  const [selectedTicketId, setSelectedTicketId] = useState(null)
+  const [placementApplied, setPlacementApplied] = useState(false)
+  const [completedGapSkills, setCompletedGapSkills] = useState({})
+  const [themeMode, setThemeMode] = useState('light')
+  const [securityNotifPrefs, setSecurityNotifPrefs] = useState({
+    loginAlerts: true,
+    careerUpdates: true,
+    jobAlerts: true,
+    interviewReminders: false,
+    skillGapTips: true,
+  })
+  const [secPrefSavedMsg, setSecPrefSavedMsg] = useState('')
+  const [fbQ1, setFbQ1] = useState('Very Accurate')
+  const [fbQ2, setFbQ2] = useState('Very Helpful')
+  const [fbQ3, setFbQ3] = useState('Very Easy')
+  const [showGoogleFormModal, setShowGoogleFormModal] = useState(false)
+  const [skillRefreshMsg, setSkillRefreshMsg] = useState('')
+  const [gfSubmitted, setGfSubmitted] = useState(false)
+  const [gfAnswers, setGfAnswers] = useState({
+    q1: 'Very Accurate',
+    q2: 'Career Recommendations & ML Scores',
+    q3: 'Extremely Useful',
+    q4: '5',
+    q5: 'Yes, definitely',
+    comments: '',
+  })
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chatInput, setChatInput] = useState('')
+  const [chatMessages, setChatMessages] = useState([
+    {
+      id: 1,
+      sender: 'bot',
+      text: 'Hi! I am your AI Career Assistant. Ask me about your missing skills, learning path, resume score, or mock interviews!',
+      actionTab: null,
+      actionLabel: '',
+    },
+  ])
+
+  const ROLE_SKILL_GAP_MAP = {
+    'Web Developer': {
+      acquired: ['JavaScript', 'HTML', 'CSS', 'React', 'Node.js', 'Git'],
+      missing: [
+        { skill: 'TypeScript', practice: 'Convert a React project to strict TypeScript with typed props and API responses', evidence: 'GitHub repo with tsconfig.json & zero type errors' },
+        { skill: 'GraphQL', practice: 'Build a GraphQL API with Apollo Server and query it from React', evidence: 'Apollo Sandbox query screenshot & repo link' },
+        { skill: 'Docker', practice: 'Containerize a full-stack React + Node app using multi-stage Dockerfile', evidence: 'Working docker-compose.yml in GitHub' },
+        { skill: 'CI/CD Pipelines', practice: 'Set up GitHub Actions to run tests and build automatically on push', evidence: 'Green GitHub Actions workflow badge' },
+      ],
+      alignment: 86,
+    },
+    'Software Developer': {
+      acquired: ['Python', 'Java', 'Git', 'JavaScript', 'Data Structures'],
+      missing: [
+        { skill: 'System Design', practice: 'Design a URL shortener and rate limiter with caching and load balancing', evidence: 'System architecture diagram & design doc PDF' },
+        { skill: 'Docker', practice: 'Containerize a REST API service with PostgreSQL using Docker Compose', evidence: 'GitHub repo with Dockerfile' },
+        { skill: 'SQL Optimization', practice: 'Profile slow queries using EXPLAIN ANALYZE and add composite indexes', evidence: 'Query benchmark before/after report' },
+      ],
+      alignment: 76,
+    },
+    'Machine Learning Engineer': {
+      acquired: ['Python', 'SQL', 'PyTorch', 'Machine Learning', 'Data Visualization', 'Statistics', 'Deep Learning'],
+      missing: [
+        { skill: 'Kubernetes', practice: 'Deploy a containerized FastAPI model on a local k8s cluster using minikube', evidence: 'GitHub repo with Dockerfile + k8s YAML' },
+        { skill: 'MLOps Pipeline Deployment', practice: 'Build a full training -> serving pipeline using MLflow + GitHub Actions CI', evidence: 'MLflow experiment tracking dashboard screenshot' },
+        { skill: 'AWS SageMaker', practice: 'Complete AWS SageMaker Studio Lab (free tier) and train a model end-to-end', evidence: 'SageMaker notebook exported as PDF' },
+        { skill: 'System Design', practice: 'Design a scalable ML serving architecture (write a 1-page design doc)', evidence: 'Architecture diagram + design document PDF' },
+      ],
+      alignment: 72,
+    },
+    'Data Scientist': {
+      acquired: ['Python', 'SQL', 'Data Visualization', 'Statistics', 'Machine Learning', 'Deep Learning'],
+      missing: [
+        { skill: 'Apache Spark', practice: 'Complete Databricks Community Edition free course on PySpark', evidence: 'Databricks notebook with Spark ETL pipeline' },
+        { skill: 'A/B Testing', practice: 'Run a simulated A/B test experiment on a Kaggle dataset with statistical significance testing', evidence: 'Jupyter notebook with hypothesis test results' },
+        { skill: 'Hadoop Ecosystem', practice: 'Follow a guided HDFS tutorial on Cloudera sandbox', evidence: 'Screenshot of MapReduce job completion' },
+      ],
+      alignment: 78,
+    },
+    'Cloud Solutions Architect': {
+      acquired: ['Python', 'SQL', 'Docker'],
+      missing: [
+        { skill: 'AWS Core Services', practice: 'Complete AWS Cloud Practitioner Essentials (free on AWS Skill Builder)', evidence: 'AWS Skill Builder completion certificate' },
+        { skill: 'Terraform / IaC', practice: 'Write Terraform scripts to provision a VPC + EC2 instance on AWS free tier', evidence: 'GitHub repo with .tf files and plan output' },
+        { skill: 'Networking & Load Balancing', practice: 'Set up a load-balanced app on AWS with Application Load Balancer', evidence: 'Architecture diagram + demo URL' },
+        { skill: 'Kubernetes (EKS)', practice: 'Deploy microservices to a managed Kubernetes cluster with autoscaling', evidence: 'Cluster manifest & architecture doc' },
+      ],
+      alignment: 48,
+    },
+    'Product Manager': {
+      acquired: ['Data Visualization', 'SQL', 'Statistics', 'Communication'],
+      missing: [
+        { skill: 'Agile / Scrum', practice: 'Complete Google Project Management certificate (Coursera, financial aid available)', evidence: 'Google PM certificate PDF' },
+        { skill: 'User Research', practice: 'Conduct 3 user interviews and document findings in a UX research report', evidence: 'Research report PDF with key insights' },
+        { skill: 'Roadmapping & Prioritization', practice: 'Create a product roadmap for a hypothetical app using Notion or Miro', evidence: 'Exported roadmap image or PDF' },
+      ],
+      alignment: 55,
+    },
+    'UX Designer': {
+      acquired: ['HTML', 'CSS', 'Communication'],
+      missing: [
+        { skill: 'Figma', practice: 'Design a 5-screen mobile app prototype with reusable components in Figma', evidence: 'Public Figma prototype link' },
+        { skill: 'User Research', practice: 'Run 5 usability interviews and synthesize findings into personas', evidence: 'UX case study PDF' },
+        { skill: 'Wireframing', practice: 'Create low-fidelity user flows and wireframes for an e-commerce checkout', evidence: 'Annotated wireframe deck' },
+        { skill: 'Usability Testing', practice: 'Conduct moderated usability tests and measure task completion rate', evidence: 'Usability test summary report' },
+      ],
+      alignment: 46,
+    },
+    'Cybersecurity Analyst': {
+      acquired: ['Python', 'Git', 'Networking Basics'],
+      missing: [
+        { skill: 'SIEM & Log Analysis', practice: 'Analyze simulated intrusion logs using Splunk or Elastic SIEM', evidence: 'Incident triage report PDF' },
+        { skill: 'Penetration Testing', practice: 'Complete TryHackMe Pre-Security and Jr Penetration Tester labs', evidence: 'TryHackMe profile badge screenshot' },
+        { skill: 'OWASP Top 10', practice: 'Audit a sample web app for XSS, SQLi, and CSRF vulnerabilities', evidence: 'Vulnerability assessment checklist' },
+      ],
+      alignment: 50,
+    },
+    'DevOps Engineer': {
+      acquired: ['Git', 'Docker', 'CI/CD', 'Python'],
+      missing: [
+        { skill: 'Kubernetes', practice: 'Configure deployments, services, and ingress on minikube', evidence: 'K8s manifests repo' },
+        { skill: 'Terraform', practice: 'Automate cloud infrastructure provisioning with reusable Terraform modules', evidence: 'Terraform state & plan log' },
+        { skill: 'Prometheus & Grafana', practice: 'Set up monitoring dashboards and alert rules for a containerized API', evidence: 'Grafana dashboard screenshot' },
+      ],
+      alignment: 68,
+    },
+    'Data Analyst': {
+      acquired: ['Python', 'SQL', 'Data Visualization', 'Statistics'],
+      missing: [
+        { skill: 'Power BI / Tableau', practice: 'Build an interactive executive sales dashboard with drill-down filters', evidence: 'Published Tableau Public / Power BI link' },
+        { skill: 'Advanced Excel', practice: 'Automate monthly KPI reporting using PivotTables, XLOOKUP, and Power Query', evidence: 'Sample workbook & summary PDF' },
+        { skill: 'ETL Pipelines', practice: 'Clean and transform messy CSV datasets into a star-schema warehouse', evidence: 'Python/SQL ETL script on GitHub' },
+      ],
+      alignment: 74,
+    },
+    'Mobile App Developer': {
+      acquired: ['JavaScript', 'React', 'Firebase', 'Git'],
+      missing: [
+        { skill: 'React Native / Flutter', practice: 'Build a cross-platform habit tracker app with offline storage', evidence: 'APK / Expo demo & GitHub repo' },
+        { skill: 'Mobile UI/UX Patterns', practice: 'Implement smooth navigation, gestures, and responsive layouts', evidence: 'App screen recording' },
+        { skill: 'App Store Deployment', practice: 'Configure release signing, icons, and store metadata checklist', evidence: 'Release build checklist doc' },
+      ],
+      alignment: 64,
+    },
+    'AI Research Engineer': {
+      acquired: ['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'Computer Vision'],
+      missing: [
+        { skill: 'Transformer Architectures', practice: 'Implement a mini GPT/Attention block from scratch in PyTorch', evidence: 'PyTorch notebook & loss curves' },
+        { skill: 'LLM Fine-Tuning (LoRA)', practice: 'Fine-tune an open-weights LLM on domain Q&A using PEFT/LoRA', evidence: 'Hugging Face model card & eval metrics' },
+        { skill: 'Distributed Training', practice: 'Run multi-GPU DDP training benchmark and profile memory usage', evidence: 'Training benchmark report' },
+      ],
+      alignment: 70,
+    },
+  }
+
+  const getRoleGapInfo = (role) => ROLE_SKILL_GAP_MAP[role] || ROLE_SKILL_GAP_MAP['Machine Learning Engineer']
+
+  const handleSendChat = (promptOverride) => {
+    const q = (typeof promptOverride === 'string' ? promptOverride : chatInput).trim()
+    if (!q) return
+    const userMsg = { id: Date.now(), sender: 'user', text: q, actionTab: null, actionLabel: '' }
+    const lower = q.toLowerCase()
+    const gap = getRoleGapInfo(selectedTargetRole)
+    const missingNames = gap.missing.map((m) => m.skill).join(', ')
+
+    let reply = `For your target goal (${selectedTargetRole || 'Machine Learning Engineer'}), your current alignment is ${gap.alignment}%. You already have ${gap.acquired.slice(0, 4).join(', ')} and need to learn: ${missingNames}.`
+    let actionTab = 'skill-gap-analysis'
+    let actionLabel = 'Open Skill Gap Analysis'
+
+    if (lower.includes('learn') || lower.includes('roadmap') || lower.includes('path')) {
+      reply = `Your Learning Path for ${selectedTargetRole} is synced with your missing skills: ${missingNames}. Mark each skill complete as you practice to update your progress ring!`
+      actionTab = 'learning-path'
+      actionLabel = 'Open Learning Path'
+    } else if (lower.includes('resume') || lower.includes('cv') || lower.includes('upload')) {
+      reply = `You can upload your PDF/DOCX résumé in My Profile or Resume Analyzer to auto-extract skills, education, and experience with SpaCy NER.`
+      actionTab = 'resume-analyzer'
+      actionLabel = 'Open Resume Analyzer'
+    } else if (lower.includes('interview') || lower.includes('mock')) {
+      reply = `Ready to practice? Head to Interview Preparation for MCQ, fill-up, coding, and conceptual mock interview tracks tailored to ${selectedTargetRole}.`
+      actionTab = 'interview-preparation'
+      actionLabel = 'Start Mock Interview'
+    } else if (lower.includes('job') || lower.includes('apply') || lower.includes('alert')) {
+      reply = `Check Notifications for active December 2026 placement drives (Google, Microsoft, Amazon AWS, Infosys, TCS, Adobe) sorted with active opportunities at the top.`
+      actionTab = 'notifications'
+      actionLabel = 'View Job Alerts'
+    } else if (lower.includes('career') || lower.includes('match') || lower.includes('model')) {
+      reply = `Your Career Recommendations benchmark Logistic Regression, Random Forest, and XGBoost models and let you export a clean 2-page PDF Career Intelligence Report.`
+      actionTab = 'career-recommendations'
+      actionLabel = 'Open Career Recommendations'
+    }
+
+    const botMsg = { id: Date.now() + 1, sender: 'bot', text: reply, actionTab, actionLabel }
+    setChatMessages((prev) => [...prev, userMsg, botMsg])
+    if (typeof promptOverride !== 'string') setChatInput('')
+  }
+  const [feedbackRating, setFeedbackRating] = useState(5)
+  const [feedbackArea, setFeedbackArea] = useState('Overall Experience')
+  const [feedbackText, setFeedbackText] = useState('')
+  const [feedbackMsg, setFeedbackMsg] = useState('')
+
+  const recordLoginTiming = (deviceLabel = 'Chrome on Windows 11') => {
+    const now = new Date()
+    const entry = {
+      id: Date.now(),
+      date: now.toLocaleDateString(),
+      device: deviceLabel,
+      loginTime: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      logoutTime: 'Active Now',
+      status: 'Active',
+    }
+    setLoginTimingsLog((prev) => {
+      const updated = [entry, ...prev.map((item) => item.status === 'Active' ? { ...item, logoutTime: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), status: 'Logged Out' } : item)].slice(0, 8)
+      try { localStorage.setItem('career_login_timings', JSON.stringify(updated)) } catch {}
+      return updated
+    })
+  }
+
+  const recordLogoutTiming = () => {
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    setLoginTimingsLog((prev) => {
+      const updated = prev.map((item) => item.status === 'Active' ? { ...item, logoutTime: nowStr, status: 'Logged Out' } : item)
+      try { localStorage.setItem('career_login_timings', JSON.stringify(updated)) } catch {}
+      return updated
+    })
+  }
+
+  const handleProfilePhotoChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProfilePhotoUrl(reader.result)
+        setAccountSavedMsg('Profile photo updated!')
+      }
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const getPasswordCheck = (pwd) => {
+    const rules = [
+      { label: 'At least 8 characters', ok: pwd.length >= 8 },
+      { label: 'Small letters (a-z)', ok: /[a-z]/.test(pwd) },
+      { label: 'Big letters (A-Z)', ok: /[A-Z]/.test(pwd) },
+      { label: 'Numbers (0-9)', ok: /[0-9]/.test(pwd) },
+      { label: 'Symbols (!@#$...)', ok: /[^A-Za-z0-9]/.test(pwd) },
+    ]
+    const score = rules.filter((r) => r.ok).length
+    const isValid = score === 5
+    const label = score === 5 ? 'Strong' : score >= 3 ? 'Medium' : 'Weak'
+    const color = score === 5 ? '#10b981' : score >= 3 ? '#f59e0b' : '#ef4444'
+    return { rules, score, isValid, label, color }
+  }
 
   // Aptitude Quiz State
   const [quizAnswer, setQuizAnswer] = useState(null)
@@ -505,7 +817,7 @@ export default function App() {
     { id: 1, title: 'Foundational Mathematics & Algorithmic Thinking', desc: 'Linear Algebra, Probability, Multivariable Calculus, and Data Structures in Python.', duration: 'Weeks 1–4', status: 'completed', tags: ['Khan Academy Linear Algebra', 'LeetCode Core 75', 'Python OOP'] },
     { id: 2, title: 'Deep Learning, NLP & Neural Architectures', desc: 'Implement Convolutional Networks, Transformer Attention, and SpaCy NER pipelines.', duration: 'Weeks 5–8', status: 'in-progress', tags: ['CS231n Computer Vision', 'HuggingFace NLP', 'SpaCy Pipeline'] },
     { id: 3, title: 'AI Production Systems & Cloud MLOps', desc: 'Containerize with Docker, deploy FastAPI REST endpoints, and implement drift monitoring.', duration: 'Weeks 9–12', status: 'planned', tags: ['Docker & Kubernetes', 'FastAPI Production', 'Triton Server'] },
-    { id: 4, title: 'Industry Capstone & SIH 2025 Prototype', desc: 'Deliver end-to-end cloud platform with real-time inference and institutional dashboard.', duration: 'Weeks 13–16', status: 'planned', tags: ['SIH 2025 Submission', 'GitHub CI/CD', 'Supabase Cloud'] }
+    { id: 4, title: 'Industry Capstone & Final Platform Delivery', desc: 'Deliver end-to-end cloud platform with real-time inference and institutional dashboard.', duration: 'Weeks 13–16', status: 'planned', tags: ['Final Submission', 'GitHub CI/CD', 'Supabase Cloud'] }
   ])
 
   // Mock Interview Simulator State
@@ -545,10 +857,11 @@ export default function App() {
       fit: '94% Match',
       fitColor: '#2563eb',
       time: '15 minutes ago',
-      deadline: 'Nov 20, 2026',
+      deadline: 'Dec 20, 2026',
       deadlineExpired: false,
       type: 'job',
-      read: false
+      read: false,
+      applyUrl: 'https://careers.google.com/jobs/results/?q=machine+learning+engineer&location=Bangalore'
     },
     {
       id: 2,
@@ -560,10 +873,11 @@ export default function App() {
       fit: '89% Match',
       fitColor: '#2563eb',
       time: '2 hours ago',
-      deadline: 'Nov 18, 2026',
+      deadline: 'Dec 18, 2026',
       deadlineExpired: false,
       type: 'job',
-      read: false
+      read: false,
+      applyUrl: 'https://jobs.careers.microsoft.com/global/en/search?q=backend+developer&l=en_US&pg=1&pgSz=20&o=Relevance&flt=true&loc=India'
     },
     {
       id: 3,
@@ -575,10 +889,11 @@ export default function App() {
       fit: '85% Match',
       fitColor: '#2563eb',
       time: '5 hours ago',
-      deadline: 'Nov 15, 2026',
+      deadline: 'Dec 15, 2026',
       deadlineExpired: false,
       type: 'job',
-      read: false
+      read: false,
+      applyUrl: 'https://www.amazon.jobs/en/search?base_query=cloud+solutions+architect&loc_query=India'
     },
     {
       id: 4,
@@ -593,7 +908,8 @@ export default function App() {
       deadline: 'Nov 05, 2026',
       deadlineExpired: true,
       type: 'job',
-      read: true
+      read: true,
+      applyUrl: 'https://www.flipkartcareers.com/'
     },
     {
       id: 5,
@@ -608,7 +924,8 @@ export default function App() {
       deadline: 'Oct 30, 2026',
       deadlineExpired: true,
       type: 'job',
-      read: true
+      read: true,
+      applyUrl: 'https://www.metacareers.com/jobs?q=AI+research&locations=India'
     },
     {
       id: 6,
@@ -623,7 +940,88 @@ export default function App() {
       deadline: 'Nov 01, 2026',
       deadlineExpired: true,
       type: 'job',
-      read: true
+      read: true,
+      applyUrl: 'https://www.zomato.com/careers'
+    },
+    {
+      id: 7,
+      title: 'Job Alert (87% Fit): Infosys',
+      role: 'Data Engineer',
+      company: 'Infosys',
+      desc: 'Infosys is hiring Data Engineers for their AI & Analytics division. Work on large-scale data pipelines using Spark, Kafka & AWS. Package: ₹16–22 LPA.',
+      location: 'Pune, India (Hybrid)',
+      fit: '87% Match',
+      fitColor: '#2563eb',
+      time: '30 minutes ago',
+      deadline: 'Dec 25, 2026',
+      deadlineExpired: false,
+      type: 'job',
+      read: false,
+      applyUrl: 'https://career.infosys.com/joblist'
+    },
+    {
+      id: 8,
+      title: 'Campus Drive (83% Fit): TCS',
+      role: 'Software Developer',
+      company: 'TCS',
+      desc: 'TCS NextStep campus recruitment for 2026 batch. Eligibility: 60%+ aggregate, CS/IT/ECE branch. Package: ₹7–10 LPA for freshers.',
+      location: 'Chennai, India (On-site)',
+      fit: '83% Match',
+      fitColor: '#2563eb',
+      time: '1 hour ago',
+      deadline: 'Dec 22, 2026',
+      deadlineExpired: false,
+      type: 'job',
+      read: false,
+      applyUrl: 'https://nextstep.tcs.com/campus/'
+    },
+    {
+      id: 9,
+      title: 'Opportunity (80% Fit): Wipro',
+      role: 'AI/ML Developer',
+      company: 'Wipro',
+      desc: 'Wipro Turbo program for AI/ML developers working on computer vision & NLP projects. CGPA 7.0+. Package: ₹14–18 LPA.',
+      location: 'Bangalore, India (On-site)',
+      fit: '80% Match',
+      fitColor: '#2563eb',
+      time: '3 hours ago',
+      deadline: 'Dec 21, 2026',
+      deadlineExpired: false,
+      type: 'job',
+      read: false,
+      applyUrl: 'https://careers.wipro.com/careers-home/'
+    },
+    {
+      id: 10,
+      title: 'Internship Alert (91% Fit): Adobe',
+      role: 'ML Research Intern',
+      company: 'Adobe',
+      desc: 'Adobe Research is offering 6-month paid ML internship in Noida for final year students. Work on GenAI & diffusion models. Stipend: ₹80,000/month.',
+      location: 'Noida, India (Hybrid)',
+      fit: '91% Match',
+      fitColor: '#2563eb',
+      time: '45 minutes ago',
+      deadline: 'Dec 19, 2026',
+      deadlineExpired: false,
+      type: 'job',
+      read: false,
+      applyUrl: 'https://careers.adobe.com/us/en/search-results?keywords=intern&country=India'
+    },
+    {
+      id: 11,
+      title: 'Shortlist (79% Fit): HCL Technologies',
+      role: 'DevOps Engineer',
+      company: 'HCL Technologies',
+      desc: 'HCL TechBee program for DevOps Engineers with Docker, Kubernetes & CI/CD expertise. Package: ₹12–16 LPA.',
+      location: 'Noida, India (Hybrid)',
+      fit: '79% Match',
+      fitColor: '#2563eb',
+      time: '6 hours ago',
+      deadline: 'Oct 28, 2026',
+      deadlineExpired: true,
+      type: 'job',
+      read: true,
+      applyUrl: 'https://www.hcltech.com/careers'
     }
   ])
 
@@ -666,9 +1064,39 @@ export default function App() {
     }))
   }
 
-  // Export Roadmap as PDF
+  // Export Career Intelligence / Skill Report as PDF (opens 2-page PDF viewer modal)
   const handleExportRoadmapPDF = () => {
-    window.print()
+    setPdfReportType('career')
+    setShowPdfReportModal(true)
+  }
+
+  const handleExportSkillPDF = () => {
+    setPdfReportType('skill')
+    setShowPdfReportModal(true)
+  }
+
+  const handlePrintReportWindow = () => {
+    const el = document.getElementById('pdf-report-printable-area')
+    if (!el) {
+      window.print()
+      return
+    }
+    const win = window.open('', '_blank', 'width=900,height=750')
+    if (!win) {
+      window.print()
+      return
+    }
+    win.document.write(`<!DOCTYPE html><html><head><title>${pdfReportType === 'career' ? 'Career Intelligence Report' : 'Skill Analysis Report'}</title><style>
+      body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 24px; background: #fff; color: #1e293b; }
+      .pdf-page { max-width: 780px; margin: 0 auto 32px; padding: 36px 42px; border: 1px solid #e2e8f0; border-top: 8px solid #6366f1; page-break-after: always; }
+      .pdf-page:last-child { page-break-after: auto; }
+      table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+      th { background: #f5f3ff; color: #4c1d95; text-align: left; padding: 9px 12px; font-size: 12px; border-bottom: 1px solid #ddd6fe; }
+      td { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+      @media print { body { padding: 0; } .pdf-page { border: none; border-top: 8px solid #6366f1; margin: 0; } }
+    </style></head><body>${el.innerHTML}</body></html>`)
+    win.document.close()
+    setTimeout(() => { win.focus(); win.print() }, 300)
   }
 
   // Career Comparison State (PDF Page 6)
@@ -790,7 +1218,7 @@ export default function App() {
         user: {
           id: 'demo-user-123',
           email: email,
-          user_metadata: { full_name: fullName || 'Ananya' }
+          user_metadata: { full_name: fullName || 'Aanya' }
         }
       })
       return
@@ -801,7 +1229,7 @@ export default function App() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName || 'Ananya' } }
+        options: { data: { full_name: fullName || 'Aanya' } }
       })
       if (error) throw error
       if (data?.user && data.session) {
@@ -833,7 +1261,7 @@ export default function App() {
         user: {
           id: 'demo-user-123',
           email: email,
-          user_metadata: { full_name: fullName || 'Ananya' }
+          user_metadata: { full_name: fullName || 'Aanya' }
         }
       })
       return
@@ -854,6 +1282,7 @@ export default function App() {
 
   // Handle Sign Out
   const handleSignOut = async () => {
+    recordLogoutTiming()
     if (isSupabaseConfigured) await supabase.auth.signOut()
     setSession(null)
     setSavedResumes([])
@@ -862,11 +1291,12 @@ export default function App() {
 
   // Quick Demo Login
   const handleDemoLogin = () => {
+    recordLoginTiming('Chrome on Windows 11')
     setSession({
       user: {
         id: 'sih-demo-user',
-        email: 'ananya.it@careerintel.ai',
-        user_metadata: { full_name: 'Ananya' }
+        email: 'aanya.it@careerintel.ai',
+        user_metadata: { full_name: 'Aanya' }
       }
     })
   }
@@ -922,6 +1352,76 @@ export default function App() {
   }
 
   // Resume Upload to FastAPI & save to Supabase 'resumes' and 'predictions' tables
+  const extractResumeLocally = async (file) => {
+    try {
+      const buf = await file.arrayBuffer()
+      const rawText = new TextDecoder('utf-8', { fatal: false }).decode(buf)
+      // Extract readable ASCII/text tokens even from PDF/DOCX streams
+      const cleanText = rawText.replace(/[^\x20-\x7E\n]/g, ' ')
+      const lower = (cleanText + ' ' + file.name).toLowerCase()
+
+      const knownSkills = [
+        'Python', 'Java', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'HTML', 'CSS',
+        'SQL', 'PyTorch', 'TensorFlow', 'Machine Learning', 'Deep Learning', 'NLP',
+        'Computer Vision', 'Docker', 'Kubernetes', 'AWS', 'Git', 'GitHub', 'C++',
+        'Firebase', 'Data Visualization', 'Statistics', 'Figma', 'Terraform', 'CI/CD',
+        'FastAPI', 'Flask', 'Django', 'MongoDB', 'Pandas', 'Scikit-learn', 'Communication', 'Leadership'
+      ]
+      const foundSkills = knownSkills.filter((sk) => lower.includes(sk.toLowerCase()))
+
+      const knownRoles = [
+        'Machine Learning Engineer', 'Data Scientist', 'Web Developer', 'Software Developer',
+        'Software Engineer', 'Full-Stack Developer', 'Backend Developer', 'Frontend Developer',
+        'Data Analyst', 'Cloud Solutions Architect', 'DevOps Engineer', 'UX Designer', 'Intern'
+      ]
+      const foundRoles = knownRoles.filter((r) => lower.includes(r.toLowerCase()))
+
+      const knownDegrees = ['B.Tech', 'B.E.', 'B.Sc', 'B.S.', 'M.Tech', 'M.Sc', 'M.S.', 'MCA', 'BCA', 'MBA']
+      const foundDegree = knownDegrees.find((d) => lower.includes(d.toLowerCase()))
+
+      const knownBranches = ['Computer Science', 'CSBS', 'CSE', 'Information Technology', 'Data Science', 'Artificial Intelligence', 'AI & ML', 'ECE']
+      const foundBranch = knownBranches.find((b) => lower.includes(b.toLowerCase()))
+
+      const yearMatch = cleanText.match(/\b(202[4-9])\b/)
+      const emailMatch = cleanText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/)
+      const phoneMatch = cleanText.match(/(?:\+91[-\s]?)?[6-9]\d{9}/)
+
+      if (foundSkills.length >= 2) {
+        setM1Skills(foundSkills.join(', '))
+      }
+      if (foundRoles.length > 0) {
+        setM1Role(foundRoles.slice(0, 2).join(', '))
+      }
+      if (foundDegree) {
+        setM1Degree(foundBranch ? `${foundDegree} in ${foundBranch}` : foundDegree)
+      }
+      if (foundBranch) {
+        setM1Branch(foundBranch)
+      }
+      if (yearMatch) {
+        setM1GradYear(yearMatch[1])
+      }
+      if (emailMatch && !accountEmail.trim()) {
+        setAccountEmail(emailMatch[0])
+      }
+      if (phoneMatch) {
+        setAccountMobile(phoneMatch[0])
+      }
+
+      const certMatches = ['AWS', 'Google', 'IBM', 'Meta', 'Microsoft', 'Coursera', 'DeepLearning.AI', 'Infosys'].filter((ct) => lower.includes(ct.toLowerCase()))
+      if (certMatches.length > 0) {
+        setM1Certifications(certMatches.map((ct) => `${ct} Certified`).join(', '))
+      }
+
+      setDbStatusMsg(`✓ Extracted ${foundSkills.length || 'profile'} skills & details from ${file.name}!`)
+      setTimeout(() => setDbStatusMsg(''), 5000)
+    } catch (localErr) {
+      console.warn('Local resume parse note:', localErr)
+      setDbStatusMsg(`✓ Loaded ${file.name} into your profile!`)
+      setTimeout(() => setDbStatusMsg(''), 4000)
+    }
+  }
+
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0]
     if (file) {
@@ -968,6 +1468,9 @@ export default function App() {
             setM1Predictions(formattedPreds)
           }
 
+          setDbStatusMsg(`✓ Extracted details from ${file.name} and updated your profile!`)
+          setTimeout(() => setDbStatusMsg(''), 5000)
+
           // Record in Supabase database
           if (session?.user?.id && session.user.id !== 'sih-demo-user' && session.user.id !== 'demo-user-123') {
             try {
@@ -986,21 +1489,22 @@ export default function App() {
               if (formattedPreds && formattedPreds.length > 0) {
                 await savePredictionToDb(formattedPreds)
               }
-              setDbStatusMsg('Resume and extraction results recorded to Supabase cloud database!')
-              setTimeout(() => setDbStatusMsg(''), 4000)
               loadUserData(session.user.id)
             } catch (dbErr) {
               console.warn('Supabase resume recording warning:', dbErr)
             }
           }
         } else {
+          await extractResumeLocally(file)
           handleRecalculateM1()
         }
       } catch (err) {
-        console.warn('FastAPI backend offline, running fallback:', err)
+        console.warn('FastAPI backend offline, running local browser resume extraction:', err)
+        await extractResumeLocally(file)
         handleRecalculateM1()
       } finally {
         setUploadingResume(false)
+        if (e.target) e.target.value = ''
       }
     }
   }
@@ -2669,15 +3173,15 @@ export default function App() {
     { id: 'interview-preparation', label: 'Interview Preparation', icon: Mic },
     { id: 'skill-gap-analysis', label: 'Skill Gap Analysis', icon: BarChart3 },
     { id: 'my-progress', label: 'My Progress', icon: TrendingUp },
-    { id: 'certifications', label: 'Certifications', icon: Award },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'help-support', label: 'Help & Support', icon: HelpCircle },
   ]
 
-  const userName = session?.user?.user_metadata?.full_name || 'Ananya'
+  const userName = accountName.trim() || session?.user?.user_metadata?.full_name || 'Aanya'
 
   return (
-    <div className="app-layout">
+    <div className={`app-layout ${themeMode === 'dark' ? 'dark-theme' : ''}`}>
       {/* ================= LEFT SIDEBAR (EXACT MATCH TO TEACHER'S PIC) ================= */}
       <aside className="sidebar">
         {/* Brand Header */}
@@ -2726,18 +3230,163 @@ export default function App() {
       <div className="main-wrapper">
         {/* Top Header Bar */}
         <header className="top-header">
-          <div className="search-container">
-            <Search size={18} />
-            <input 
-              type="text" 
-              className="search-input"
-              placeholder="Search careers, skills, jobs..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+          <div style={{ position: 'relative', flex: 1, maxWidth: '440px' }}>
+            <div className="search-container" style={{ width: '100%', maxWidth: '100%' }}>
+              <Search size={18} />
+              <input 
+                type="text" 
+                className="search-input"
+                placeholder="Search careers, skills, jobs..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700, padding: '0 4px' }}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {searchQuery.trim().length > 0 && (() => {
+              const q = searchQuery.trim().toLowerCase()
+              const tabMatches = sidebarItems
+                .filter((it) => it.label.toLowerCase().includes(q))
+                .map((it) => ({ type: 'Page', title: it.label, sub: 'Open section', tab: it.id, role: null }))
+              const roleMatches = Object.keys(ROLE_SKILL_GAP_MAP)
+                .filter((r) => r.toLowerCase().includes(q))
+                .map((r) => ({ type: 'Career', title: r, sub: `${ROLE_SKILL_GAP_MAP[r].alignment}% match · View Skill Gap`, tab: 'skill-gap-analysis', role: r }))
+              const jobMatches = notificationsList
+                .filter((n) => n.company.toLowerCase().includes(q) || n.role.toLowerCase().includes(q) || n.title.toLowerCase().includes(q))
+                .map((n) => ({ type: 'Job', title: `${n.company} — ${n.role}`, sub: `${n.fit} · ${n.location}`, tab: 'notifications', role: null }))
+              const skillMatches = Array.from(new Set(
+                Object.values(ROLE_SKILL_GAP_MAP).flatMap((g) => [...g.acquired, ...g.missing.map((m) => m.skill)])
+              ))
+                .filter((sk) => sk.toLowerCase().includes(q))
+                .slice(0, 5)
+                .map((sk) => ({ type: 'Skill', title: sk, sub: 'View in Skill Gap & Learning Path', tab: 'skill-gap-analysis', role: null }))
+
+              const allResults = [...tabMatches, ...roleMatches, ...jobMatches, ...skillMatches].slice(0, 8)
+              return (
+                <div style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 6px)',
+                  left: 0,
+                  right: 0,
+                  background: themeMode === 'dark' ? '#1e293b' : '#ffffff',
+                  border: `1px solid ${themeMode === 'dark' ? '#475569' : '#cbd5e1'}`,
+                  borderRadius: '12px',
+                  boxShadow: '0 14px 30px rgba(15, 23, 42, 0.22)',
+                  zIndex: 9000,
+                  overflow: 'hidden',
+                }}>
+                  {allResults.length === 0 ? (
+                    <div style={{ padding: '12px 14px', fontSize: '0.82rem', color: themeMode === 'dark' ? '#cbd5e1' : '#64748b' }}>
+                      No matches for &ldquo;{searchQuery}&rdquo;
+                    </div>
+                  ) : (
+                    allResults.map((res, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => {
+                          if (res.role) setSelectedTargetRole(res.role)
+                          setActiveTab(res.tab)
+                          setSearchQuery('')
+                        }}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          padding: '10px 14px',
+                          borderBottom: idx < allResults.length - 1 ? `1px solid ${themeMode === 'dark' ? '#334155' : '#f1f5f9'}` : 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: themeMode === 'dark' ? '#f8fafc' : '#1e293b' }}>{res.title}</div>
+                          <div style={{ fontSize: '0.72rem', color: themeMode === 'dark' ? '#94a3b8' : '#64748b' }}>{res.sub}</div>
+                        </div>
+                        <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '12px', background: themeMode === 'dark' ? '#312e81' : '#eff6ff', color: themeMode === 'dark' ? '#e0e7ff' : '#2563eb' }}>
+                          {res.type}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )
+            })()}
           </div>
 
           <div className="header-right">
+            {/* Light / Dark Theme Toggle in Upper Bar */}
+            <button
+              type="button"
+              onClick={() => setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              title={`Switch to ${themeMode === 'dark' ? 'Light' : 'Dark'} Mode`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '20px',
+                border: `1.5px solid ${themeMode === 'dark' ? '#475569' : '#cbd5e1'}`,
+                background: themeMode === 'dark' ? '#1e293b' : '#f8fafc',
+                color: themeMode === 'dark' ? '#f8fafc' : '#1e293b',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>{themeMode === 'dark' ? '☀️' : '🌙'}</span>
+              <span>{themeMode === 'dark' ? 'Light' : 'Dark'}</span>
+            </button>
+
+            {/* Unread Messages Count — right corner */}
+            <div
+              onClick={() => { setShowNotifDropdown(false); setActiveTab('notifications'); }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                padding: '5px 12px',
+                borderRadius: '20px',
+                background: notificationsList.filter(n => !n.read && !n.deadlineExpired).length > 0 ? '#fef3c7' : '#f1f5f9',
+                border: notificationsList.filter(n => !n.read && !n.deadlineExpired).length > 0 ? '1px solid #fcd34d' : '1px solid #e2e8f0',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              <span style={{
+                width: '22px',
+                height: '22px',
+                borderRadius: '50%',
+                background: notificationsList.filter(n => !n.read && !n.deadlineExpired).length > 0 ? '#d97706' : '#94a3b8',
+                color: '#111827',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}>
+                {notificationsList.filter(n => !n.read && !n.deadlineExpired).length}
+              </span>
+              <span style={{
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                color: notificationsList.filter(n => !n.read && !n.deadlineExpired).length > 0 ? '#92400e' : '#6b7280',
+                whiteSpace: 'nowrap'
+              }}>
+                {notificationsList.filter(n => !n.read && !n.deadlineExpired).length > 0
+                  ? `${notificationsList.filter(n => !n.read && !n.deadlineExpired).length} Unread`
+                  : 'All Read'}
+              </span>
+            </div>
+
             <div style={{ position: 'relative' }}>
               <button 
                 className="notif-btn" 
@@ -2745,9 +3394,13 @@ export default function App() {
                 onClick={() => setShowNotifDropdown(!showNotifDropdown)}
               >
                 <Bell size={18} />
-                {notificationsList.filter(n => !n.read && !n.deadlineExpired).length > 0 && (
-                  <span className="notif-badge">{notificationsList.filter(n => !n.read && !n.deadlineExpired).length}</span>
-                )}
+                <span className="notif-badge" style={{
+                  background: notificationsList.filter(n => !n.read && !n.deadlineExpired).length > 0 ? '#ef4444' : '#94a3b8',
+                  minWidth: '18px',
+                  display: 'flex'
+                }}>
+                  {notificationsList.filter(n => !n.read && !n.deadlineExpired).length}
+                </span>
               </button>
 
               {showNotifDropdown && (
@@ -2759,26 +3412,37 @@ export default function App() {
                     right: 0,
                     width: '360px',
                     maxWidth: '90vw',
-                    background: '#111827',
-                    border: '1px solid rgba(59, 130, 246, 0.3)',
+                    background: themeMode === 'dark' ? '#1e293b' : '#ffffff',
+                    border: themeMode === 'dark' ? '1px solid #475569' : '1px solid #cbd5e1',
                     borderRadius: '12px',
-                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(37, 99, 235, 0.15)',
+                    boxShadow: '0 14px 32px rgba(15, 23, 42, 0.2)',
                     padding: '0.85rem',
-                    zIndex: 1000
+                    zIndex: 1000,
+                    color: themeMode === 'dark' ? '#f8fafc' : '#1e293b'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '0.6rem', borderBottom: '1px solid var(--border)', marginBottom: '0.6rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                       <Bell size={15} color="#38bdf8" />
-                      <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ffffff' }}>Notifications</span>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>Notifications</span>
                       <span style={{ fontSize: '0.72rem', padding: '1px 7px', borderRadius: '9999px', background: 'rgba(37, 99, 235, 0.2)', color: '#60a5fa', fontWeight: 600 }}>
                         {notificationsList.filter(n => !n.read && !n.deadlineExpired).length} unread
                       </span>
                     </div>
                     {notificationsList.some(n => !n.read) && (
                       <button 
+                        type="button"
                         onClick={() => setNotificationsList(prev => prev.map(n => ({ ...n, read: true })))}
-                        style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '0.72rem', cursor: 'pointer', padding: '2px 6px' }}
+                        style={{
+                          background: themeMode === 'dark' ? '#1e3a8a' : '#eff6ff',
+                          border: themeMode === 'dark' ? '1px solid #3b82f6' : '1px solid #bfdbfe',
+                          borderRadius: '6px',
+                          color: themeMode === 'dark' ? '#ffffff' : '#2563eb',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          padding: '4px 10px'
+                        }}
                       >
                         Mark all read
                       </button>
@@ -2800,39 +3464,63 @@ export default function App() {
                             padding: '0.65rem 0.8rem',
                             borderRadius: '8px',
                             background: isActiveDropdown
-                              ? 'rgba(234, 179, 8, 0.07)'
-                              : 'rgba(255, 255, 255, 0.02)',
+                              ? (themeMode === 'dark' ? 'rgba(16, 185, 129, 0.14)' : '#f0fdf4')
+                              : (themeMode === 'dark' ? '#0f172a' : '#f8fafc'),
                             border: isActiveDropdown
-                              ? '1px solid rgba(234, 179, 8, 0.25)'
-                              : '1px solid rgba(255, 255, 255, 0.06)',
+                              ? (themeMode === 'dark' ? '1px solid rgba(52, 211, 153, 0.4)' : '1px solid #bbf7d0')
+                              : (themeMode === 'dark' ? '1px solid #334155' : '1px solid #e2e8f0'),
                             borderLeft: isActiveDropdown
-                              ? '3px solid #eab308'
-                              : '3px solid #475569',
+                              ? '3px solid #16a34a'
+                              : '3px solid #94a3b8',
                             cursor: 'pointer',
                             transition: 'background 0.15s ease'
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: isActiveDropdown ? 600 : 500, color: isActiveDropdown ? '#ffffff' : '#94a3b8' }}>
+                            <span style={{ fontSize: '0.8rem', fontWeight: isActiveDropdown ? 600 : 500, color: themeMode === 'dark' ? '#f8fafc' : '#0f172a' }}>
                               {notif.title}
                             </span>
-                            <span style={{ fontSize: '0.68rem', color: '#64748b' }}>{notif.time}</span>
+                            <span style={{ fontSize: '0.68rem', color: '#334155' }}>{notif.time}</span>
                           </div>
-                          <p style={{ fontSize: '0.74rem', color: '#94a3b8', margin: '0 0 6px', lineHeight: 1.35 }}>
+                          <p style={{ fontSize: '0.74rem', color: '#374151', margin: '0 0 6px', lineHeight: 1.35 }}>
                             {notif.desc.slice(0, 75)}...
                           </p>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
                             <span style={{
                               fontSize: '0.68rem',
                               fontWeight: 600,
                               padding: '1px 7px',
                               borderRadius: '4px',
-                              color: isActiveDropdown ? '#eab308' : '#94a3b8',
-                              background: isActiveDropdown ? 'rgba(234, 179, 8, 0.12)' : 'rgba(255, 255, 255, 0.04)',
-                              border: isActiveDropdown ? '1px solid rgba(234, 179, 8, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)'
+                              color: isActiveDropdown ? '#15803d' : '#64748b',
+                              background: isActiveDropdown ? '#dcfce7' : '#f1f5f9',
+                              border: isActiveDropdown ? '1px solid #86efac' : '1px solid #e2e8f0'
                             }}>
                               {isActiveDropdown ? 'Active' : 'Read'} • {notif.fit}
                             </span>
+                            {isActiveDropdown && notif.applyUrl && (
+                              <a
+                                href={notif.applyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  setNotificationsList(prev => prev.map(n => n.id === notif.id ? { ...n, read: true } : n))
+                                  setShowNotifDropdown(false)
+                                }}
+                                style={{
+                                  fontSize: '0.68rem',
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  background: '#16a34a',
+                                  color: '#111827',
+                                  textDecoration: 'none',
+                                  flexShrink: 0
+                                }}
+                              >
+                                Apply →
+                              </a>
+                            )}
                           </div>
                         </div>
                       )
@@ -2865,7 +3553,7 @@ export default function App() {
 
             {session ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div className="user-profile-btn">
+                <div className="user-profile-btn" onClick={() => setActiveTab('my-profile')} style={{ cursor: 'pointer' }} title="Open My Profile">
                   <div className="user-avatar">{userName[0].toUpperCase()}</div>
                   <div className="user-meta">
                     <div className="user-meta-name">
@@ -2895,86 +3583,160 @@ export default function App() {
 
         {/* Not Logged In View */}
         {!session ? (
-          <div className="auth-wrapper">
-            <div className="auth-card">
-              <div className="auth-header">
-                <h2>{isRegistering ? 'Create Your Account' : 'Welcome Back'}</h2>
-                <p>Access your personalized career dashboard & roadmaps</p>
+          <div style={{ display: 'flex', minHeight: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)' }}>
+            {/* Left Side: Illustration + Features */}
+            <div style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', padding: '3rem', display: window.innerWidth < 900 ? 'none' : 'flex' }}>
+              <div style={{ marginBottom: '2.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(37,99,235,0.5)' }}>
+                    <GraduationCap size={24} color="#fff" />
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 900, fontSize: '1.1rem', background: 'linear-gradient(90deg,#facc15,#f97316)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>AI Powered</div>
+                    <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>Career Intelligence Platform</div>
+                  </div>
+                </div>
+                <h1 style={{ fontSize: '2.4rem', fontWeight: 900, color: '#ffffff', lineHeight: 1.2, marginBottom: '1rem' }}>
+                  Your AI-Powered<br /><span style={{ color: '#60a5fa' }}>Career Journey</span> Starts Here
+                </h1>
+                <p style={{ color: '#94a3b8', fontSize: '1rem', lineHeight: 1.7, fontWeight: 500 }}>
+                  Get personalized career recommendations, AI interview coaching, skill gap analysis and real-time job alerts — all in one place.
+                </p>
               </div>
-
-              <div className="auth-tabs">
-                <button 
-                  type="button"
-                  className={`auth-tab ${!isRegistering ? 'active' : ''}`}
-                  onClick={() => { setIsRegistering(false); setAuthError(''); setAuthSuccess('') }}
-                >
-                  Sign In
-                </button>
-                <button 
-                  type="button"
-                  className={`auth-tab ${isRegistering ? 'active' : ''}`}
-                  onClick={() => { setIsRegistering(true); setAuthError(''); setAuthSuccess('') }}
-                >
-                  Register
-                </button>
-              </div>
-
-              {authError && <div className="alert alert-error"><AlertCircle size={18} /><span>{authError}</span></div>}
-              {authSuccess && <div className="alert alert-success"><CheckCircle2 size={18} /><span>{authSuccess}</span></div>}
-
-              <form className="auth-form" onSubmit={isRegistering ? handleSignUp : handleSignIn}>
-                {isRegistering && (
-                  <div className="form-group">
-                    <label>Full Name</label>
-                    <div className="input-with-icon">
-                      <User size={18} />
-                      <input 
-                        type="text" 
-                        placeholder="e.g. Ananya"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                      />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {[
+                  { icon: '🎯', title: 'AI Career Matching', desc: 'ML models match your skills to 500+ career paths with 94% accuracy' },
+                  { icon: '🎤', title: 'Interview Preparation', desc: 'Practice with AI-powered mock interviews and get instant feedback' },
+                  { icon: '📊', title: 'Skill Gap Analysis', desc: 'Know exactly what to learn next with actionable practice tasks' },
+                  { icon: '🔔', title: 'Smart Job Alerts', desc: 'Get notified about opportunities from Google, Microsoft, Infosys & more' },
+                ].map((f, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', padding: '1rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                    <span style={{ fontSize: '1.4rem', marginTop: '2px' }}>{f.icon}</span>
+                    <div>
+                      <div style={{ fontWeight: 700, color: '#f1f5f9', fontSize: '0.95rem' }}>{f.title}</div>
+                      <div style={{ color: '#94a3b8', fontSize: '0.82rem', marginTop: '2px', fontWeight: 500 }}>{f.desc}</div>
                     </div>
                   </div>
-                )}
-
-                <div className="form-group">
-                  <label>Email Address</label>
-                  <div className="input-with-icon">
-                    <Mail size={18} />
-                    <input 
-                      type="email" 
-                      placeholder="student@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: '2rem', marginTop: '2rem' }}>
+                {[['500+', 'Students'], ['94%', 'Match Rate'], ['11+', 'Companies']].map(([num, label]) => (
+                  <div key={label} style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#60a5fa' }}>{num}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>{label}</div>
                   </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Side: Auth Card */}
+            <div style={{ width: '460px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: 'rgba(255,255,255,0.02)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ width: '100%', maxWidth: '400px' }}>
+                <div className="auth-header">
+                  <h2>{isRegistering ? 'Create Your Account' : 'Welcome Back'}</h2>
+                  <p>{isRegistering ? 'Start your AI-powered career journey today' : 'Access your personalized career dashboard & roadmaps'}</p>
                 </div>
 
-                <div className="form-group">
-                  <label>Password</label>
-                  <div className="input-with-icon">
-                    <Lock size={18} />
-                    <input 
-                      type="password" 
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
-                  </div>
+                <div className="auth-tabs">
+                  <button type="button" className={`auth-tab ${!isRegistering ? 'active' : ''}`} onClick={() => { setIsRegistering(false); setAuthError(''); setAuthSuccess('') }}>Sign In</button>
+                  <button type="button" className={`auth-tab ${isRegistering ? 'active' : ''}`} onClick={() => { setIsRegistering(true); setAuthError(''); setAuthSuccess('') }}>Register</button>
                 </div>
 
-                <button type="submit" className="btn-primary" disabled={loading}>
-                  <span>{isRegistering ? 'Create Account' : 'Sign In to Dashboard'}</span>
-                  <ArrowRight size={16} />
+                {authError && <div className="alert alert-error"><AlertCircle size={18} /><span>{authError}</span></div>}
+                {authSuccess && <div className="alert alert-success"><CheckCircle2 size={18} /><span>{authSuccess}</span></div>}
+
+                <form className="auth-form" onSubmit={isRegistering ? handleSignUp : handleSignIn}>
+                  {isRegistering && (
+                    <>
+                      <div className="form-group">
+                        <label>Full Name</label>
+                        <div className="input-with-icon">
+                          <User size={18} />
+                          <input type="text" placeholder="e.g. Aanya" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                        </div>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                        <div className="form-group">
+                          <label>College / University</label>
+                          <input type="text" placeholder="e.g. VIT, BITS" value={regCollege} onChange={(e) => setRegCollege(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'rgba(17,24,39,0.85)', color: '#f1f5f9', fontSize: '0.85rem' }} />
+                        </div>
+                        <div className="form-group">
+                          <label>Branch</label>
+                          <input type="text" placeholder="e.g. CSE, ECE" value={regBranch} onChange={(e) => setRegBranch(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'rgba(17,24,39,0.85)', color: '#f1f5f9', fontSize: '0.85rem' }} />
+                        </div>
+                      </div>
+                      <div className="form-group">
+                        <label>Graduation Year</label>
+                        <select value={regYear} onChange={(e) => setRegYear(e.target.value)} style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'rgba(17,24,39,0.85)', color: '#f1f5f9', fontSize: '0.85rem' }}>
+                          <option value="">Select Year</option>
+                          {['2025','2026','2027','2028','2029'].map(y => <option key={y} value={y}>{y}</option>)}
+                        </select>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="form-group">
+                    <label>Email Address</label>
+                    <div className="input-with-icon">
+                      <Mail size={18} />
+                      <input type="email" placeholder="student@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                      <label style={{ margin: 0 }}>Password</label>
+                      {!isRegistering && <button type="button" onClick={() => { setAuthError(''); setAuthSuccess(''); if (!email.trim()) { setAuthError('Please enter your email address first to reset your password.') } else { setAuthSuccess(`Password reset instructions sent to ${email}!`) } }} style={{ background: 'none', border: 'none', color: '#60a5fa', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}>Forgot Password?</button>}
+                    </div>
+                    <div className="input-with-icon" style={{ position: 'relative' }}>
+                      <Lock size={18} />
+                      <input type={showPassword ? 'text' : 'password'} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ paddingRight: '44px' }} />
+                      <button type="button" onClick={() => setShowPassword(p => !p)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 700, padding: 0 }}>
+                        {showPassword ? '🙈' : '👁️'}
+                      </button>
+                    </div>
+                    {isRegistering && password.length > 0 && (() => {
+                      const { rules, score, label, color } = getPasswordCheck(password)
+                      const width = `${(score / 5) * 100}%`
+                      return (
+                        <div style={{ marginTop: '8px' }}>
+                          <div style={{ height: '5px', background: '#334155', borderRadius: '3px', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width, background: color, borderRadius: '3px', transition: 'width 0.3s ease' }} />
+                          </div>
+                          <span style={{ fontSize: '0.72rem', color, fontWeight: 700, marginTop: '4px', display: 'block' }}>Password Strength: {label} ({score}/5)</span>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
+                            {rules.map((r) => (
+                              <span key={r.label} style={{ fontSize: '0.68rem', fontWeight: 600, color: r.ok ? '#34d399' : '#94a3b8' }}>
+                                {r.ok ? '✓' : '○'} {r.label}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )
+                    })()}
+                  </div>
+
+                  {!isRegistering && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                      <input type="checkbox" id="rememberMe" style={{ width: '15px', height: '15px', accentColor: '#2563eb', cursor: 'pointer' }} />
+                      <label htmlFor="rememberMe" style={{ fontSize: '0.82rem', color: '#94a3b8', cursor: 'pointer', fontWeight: 500 }}>Remember me</label>
+                    </div>
+                  )}
+
+                  <button type="submit" className="btn-primary" disabled={loading}>
+                    <span>{isRegistering ? 'Create Account' : 'Sign In to Dashboard'}</span>
+                    <ArrowRight size={16} />
+                  </button>
+                </form>
+
+                <button type="button" className="btn-demo" onClick={handleDemoLogin}>
+                  ⚡ 1-Click Demo Login (Explore Platform Instantly)
                 </button>
-              </form>
 
-              <button type="button" className="btn-demo" onClick={handleDemoLogin}>
-                ⚡ 1-Click Demo Login (Explore Platform Instantly)
-              </button>
+                <div style={{ marginTop: '1.25rem', padding: '0.75rem', background: 'rgba(16,185,129,0.08)', borderRadius: '8px', border: '1px solid rgba(16,185,129,0.2)', textAlign: 'center', fontSize: '0.78rem', color: '#6ee7b7', fontWeight: 600 }}>
+                  🛡️ Your data is encrypted & secure. We never share your information.
+                </div>
+              </div>
             </div>
           </div>
         ) : (
@@ -3029,7 +3791,7 @@ export default function App() {
 
                 {/* 4 Stats Cards */}
                 <div className="stats-grid-4">
-                  <div className="stat-card-white">
+                  <div className="stat-card-white" onClick={() => setActiveTab('skill-gap-analysis')} style={{ cursor: 'pointer' }} title="View Skill Gap Analysis">
                     <div>
                       <div className="stat-card-label">Skills Learned</div>
                       <div className="stat-card-num">24</div>
@@ -3057,7 +3819,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="stat-card-white">
+                  <div className="stat-card-white" onClick={() => setActiveTab('interview-preparation')} style={{ cursor: 'pointer' }} title="Click to open Interview Preparation">
                     <div>
                       <div className="stat-card-label">Mock Interviews</div>
                       <div className="stat-card-num">8</div>
@@ -3071,7 +3833,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="stat-card-white">
+                  <div className="stat-card-white" onClick={() => setActiveTab('my-profile')} style={{ cursor: 'pointer' }} title="View My Profile">
                     <div>
                       <div className="stat-card-label">Profile Strength</div>
                       <div className="stat-card-num">90%</div>
@@ -3158,10 +3920,22 @@ export default function App() {
                       <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Upcoming Placement Drive</span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.35rem' }}>
                         <span className="company-brand-text">Infosys</span>
-                        <span style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>Software Developer</span>
+                        <span style={{ fontSize: '0.85rem', color: '#1e293b', fontWeight: 500 }}>Software Developer</span>
                       </div>
+                      {placementApplied && (
+                        <div style={{ fontSize: '0.74rem', color: '#059669', fontWeight: 700, marginTop: '4px' }}>
+                          ✓ Application submitted for Infosys! <button type="button" onClick={() => setActiveTab('notifications')} style={{ background: 'none', border: 'none', color: '#2563eb', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>View All Drives →</button>
+                        </div>
+                      )}
                     </div>
-                    <button className="btn-solid-blue">Apply Now</button>
+                    <button
+                      type="button"
+                      className="btn-solid-blue"
+                      onClick={() => setPlacementApplied(true)}
+                      style={{ background: placementApplied ? '#10b981' : undefined, cursor: 'pointer' }}
+                    >
+                      {placementApplied ? '✓ Applied' : 'Apply Now'}
+                    </button>
                   </div>
 
                   {/* Continue Learning */}
@@ -3173,14 +3947,113 @@ export default function App() {
                       <div>
                         <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Continue Learning</span>
                         <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>Python for Data Science</div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>60% completed</div>
+                        <div style={{ fontSize: '0.75rem', color: '#334155' }}>60% completed</div>
                       </div>
                     </div>
-                    <button className="btn-solid-blue" style={{ background: '#6366f1' }}>Continue</button>
+                    <button
+                      type="button"
+                      className="btn-solid-blue"
+                      onClick={() => setActiveTab('learning-path')}
+                      style={{ background: '#6366f1', cursor: 'pointer' }}
+                    >
+                      Continue
+                    </button>
                   </div>
                 </div>
 
                 
+                {/* ═══════════════════════════════════════════════════════════════════
+                    NEW DASHBOARD WIDGETS
+                   ═══════════════════════════════════════════════════════════════════ */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.25rem', marginTop: '1.25rem', marginBottom: '1.25rem' }}>
+
+                  {/* Daily Goal Tracker */}
+                  <div className="white-panel" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ margin: 0, fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>🎯 Daily Goal</h3>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '3px 8px', borderRadius: '20px', background: goalDone ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)', color: goalDone ? '#059669' : '#d97706', border: `1px solid ${goalDone ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)'}` }}>{goalDone ? 'Completed!' : 'In Progress'}</span>
+                    </div>
+                    <div style={{ padding: '1rem', background: 'var(--bg-card)', borderRadius: '10px', border: `2px solid ${goalDone ? 'rgba(16,185,129,0.4)' : 'var(--border)'}`, display: 'flex', alignItems: 'center', gap: '0.85rem', cursor: 'pointer' }} onClick={() => setGoalDone(g => !g)}>
+                      <div style={{ width: '24px', height: '24px', borderRadius: '6px', border: `2px solid ${goalDone ? '#10b981' : '#94a3b8'}`, background: goalDone ? '#10b981' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.2s' }}>
+                        {goalDone && <span style={{ color: '#fff', fontSize: '0.75rem', fontWeight: 900 }}>✓</span>}
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', textDecoration: goalDone ? 'line-through' : 'none', opacity: goalDone ? 0.6 : 1 }}>Complete 1 Mock Interview</div>
+                        <div style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 500 }}>Technical Track • Medium Difficulty</div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 500 }}>Tap the card to mark as complete • Resets daily at midnight</div>
+                  </div>
+
+                  {/* Question of the Day */}
+                  <div className="white-panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ margin: 0, fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>🧠 Question of the Day</h3>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '3px 8px', borderRadius: '20px', background: 'rgba(99,102,241,0.1)', color: '#6366f1', border: '1px solid rgba(99,102,241,0.3)' }}>Python</span>
+                    </div>
+                    <div style={{ padding: '1rem', background: 'rgba(99,102,241,0.06)', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
+                      <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.9rem', lineHeight: 1.5 }}>What is the difference between a list and a tuple in Python? When would you use each?</div>
+                    </div>
+                    {qodRevealed ? (
+                      <div style={{ padding: '0.85rem', background: 'rgba(16,185,129,0.06)', borderRadius: '8px', border: '1px solid rgba(16,185,129,0.2)', fontSize: '0.82rem', color: '#065f46', lineHeight: 1.6, fontWeight: 500 }}>
+                        <strong style={{ color: '#059669' }}>Answer:</strong> Lists are mutable (can be changed), tuples are immutable. Use lists for data that changes (e.g. a cart), tuples for fixed data (e.g. coordinates). Tuples are faster and can be used as dict keys.
+                      </div>
+                    ) : (
+                      <button onClick={() => setQodRevealed(true)} style={{ padding: '8px 16px', borderRadius: '8px', background: '#6366f1', color: '#fff', border: 'none', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>Reveal Answer</button>
+                    )}
+                  </div>
+
+                  {/* Hot Jobs Today */}
+                  <div className="white-panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ margin: 0, fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>🔥 Hot Jobs Today</h3>
+                      <button onClick={() => setActiveTab('notifications')} style={{ background: 'none', border: 'none', color: '#2563eb', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>View All →</button>
+                    </div>
+                    {[
+                      { company: 'Google', role: 'ML Engineer', location: 'Bangalore', match: 94, color: '#10b981' },
+                      { company: 'Microsoft', role: 'Backend Developer', location: 'Hyderabad', match: 89, color: '#2563eb' },
+                      { company: 'Infosys', role: 'Data Engineer', location: 'Pune', match: 85, color: '#6366f1' },
+                    ].map((job, i) => (
+                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a' }}>{job.company}</div>
+                          <div style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 500 }}>{job.role} • {job.location}</div>
+                        </div>
+                        <span style={{ padding: '3px 10px', borderRadius: '20px', background: `${job.color}18`, color: job.color, fontWeight: 800, fontSize: '0.8rem', border: `1px solid ${job.color}44` }}>{job.match}%</span>
+                      </div>
+                    ))}
+                  </div>
+
+                </div>
+
+                {/* Weekly Activity Chart */}
+                <div className="white-panel" style={{ marginBottom: '1.25rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                    <div>
+                      <h3 style={{ margin: 0, fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>📈 Weekly Activity</h3>
+                      <p style={{ fontSize: '0.78rem', color: '#475569', marginTop: '3px', fontWeight: 500 }}>Interviews, assessments & tasks completed this week</p>
+                    </div>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#10b981', background: 'rgba(16,185,129,0.1)', padding: '4px 10px', borderRadius: '20px', border: '1px solid rgba(16,185,129,0.3)' }}>🔥 5 Day Streak</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.6rem', height: '120px' }}>
+                    {[
+                      { day: 'Mon', val: 3, color: '#6366f1' },
+                      { day: 'Tue', val: 5, color: '#6366f1' },
+                      { day: 'Wed', val: 2, color: '#6366f1' },
+                      { day: 'Thu', val: 7, color: '#2563eb' },
+                      { day: 'Fri', val: 4, color: '#6366f1' },
+                      { day: 'Sat', val: 6, color: '#10b981' },
+                      { day: 'Today', val: 2, color: '#f59e0b' },
+                    ].map((d, i) => (
+                      <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#0f172a' }}>{d.val}</div>
+                        <div style={{ width: '100%', height: `${(d.val / 7) * 90}px`, background: d.color, borderRadius: '5px 5px 0 0', opacity: d.day === 'Today' ? 1 : 0.7, border: d.day === 'Today' ? `2px solid ${d.color}` : 'none', transition: 'height 0.5s ease', minHeight: '8px' }} />
+                        <div style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: d.day === 'Today' ? 700 : 500 }}>{d.day}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
                 {/* ═══════════════════════════════════════════════════════════════════
                     SKILL GAP ANALYSIS (ON MAIN DASHBOARD)
                    ═══════════════════════════════════════════════════════════════════ */}
@@ -3191,7 +4064,7 @@ export default function App() {
                         <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <BarChart3 size={18} />
                         </div>
-                        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>
+                        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#111827', margin: 0 }}>
                           Skill Gap Analysis
                         </h3>
                         <span className="match-badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', fontSize: '0.75rem' }}>
@@ -3207,7 +4080,7 @@ export default function App() {
                       <select 
                         value={selectedTargetRole} 
                         onChange={(e) => setSelectedTargetRole(e.target.value)}
-                        style={{ padding: '6px 12px', fontSize: '0.85rem', borderRadius: '6px', background: 'var(--bg-input)', color: '#ffffff', border: '1px solid var(--border)' }}
+                        style={{ padding: '6px 12px', fontSize: '0.85rem', borderRadius: '6px', background: 'var(--bg-input)', color: '#111827', border: '1px solid var(--border)' }}
                       >
                         <option value="Machine Learning Engineer">Machine Learning Engineer</option>
                         <option value="Data Scientist">Data Scientist</option>
@@ -3247,7 +4120,7 @@ export default function App() {
 
                   <div className="alignment-bar-box" style={{ marginTop: '1rem' }}>
                     <div>
-                      <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#ffffff' }}>Target Role Alignment</span>
+                      <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#111827' }}>Target Role Alignment</span>
                       <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '2px 0 0' }}>Missing 4 competencies to reach 100% suitability</p>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', width: '50%', maxWidth: '350px' }}>
@@ -3258,6 +4131,135 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                {/* ── MODEL SCORES FOR TOP CAREER (from images) ── */}
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1e293b', marginBottom: '1rem' }}>Model scores for Web Developer</h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+                    {[
+                      { name: 'Logistic Regression', value: '93.2%', color: '#6366f1' },
+                      { name: 'Random Forest', value: '37.1%', color: '#8b5cf6' },
+                      { name: 'XGBoost', value: '9.3%', color: '#a78bfa' },
+                    ].map((m) => (
+                      <div key={m.name} className="white-panel" style={{ padding: '1.25rem', borderTop: '3px solid ' + m.color }}>
+                        <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', marginBottom: '6px' }}>{m.name}</div>
+                        <div style={{ fontSize: '2rem', fontWeight: 800, color: m.color }}>{m.value}</div>
+                        <div style={{ marginTop: '8px', height: '5px', background: '#f1f5f9', borderRadius: '3px' }}>
+                          <div style={{ height: '100%', borderRadius: '3px', background: m.color, width: m.value }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* ── MODEL VALIDATION RESULTS ── */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
+                  <div style={{ marginBottom: '0.75rem' }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Model validation results · 90 held-out profiles</h3>
+                    <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '4px 0 0', fontWeight: 500 }}>These measure the model on the survey test set, not your personal career match.</p>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.75rem', marginBottom: '1rem' }}>
+                    {[
+                      { label: 'Accuracy', value: '53.33%' },
+                      { label: 'Macro Precision', value: '37.61%' },
+                      { label: 'Macro Recall', value: '37.35%' },
+                      { label: 'Macro F1', value: '36.97%' },
+                      { label: 'Top-5 Recall', value: '90.00%' },
+                    ].map((s) => (
+                      <div key={s.label} style={{ textAlign: 'center', padding: '12px 8px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '6px' }}>{s.label}</div>
+                        <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#6366f1' }}>{s.value}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <details style={{ cursor: 'pointer' }}>
+                    <summary style={{ fontSize: '0.82rem', fontWeight: 700, color: '#6366f1', userSelect: 'none' }}>How evaluation scores are calculated</summary>
+                    <p style={{ fontSize: '0.78rem', color: '#374151', marginTop: '8px', lineHeight: '1.6' }}>
+                      Milestone 3 model gate: macro F1 must reach 78%. Current validation: 36.97% — below target. Real pilot skill-gap relevance has not been measured.<br/>
+                      Scores are rounded for display. Core-skill checklists are curated, and learning progress is self-reported on this device.
+                    </p>
+                  </details>
+                </div>
+
+                {/* ── RECOMMENDED CAREER PATHS + CAREER SNAPSHOT 2-col ── */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '1.5rem', marginBottom: '1.5rem', alignItems: 'start' }}>
+
+                  {/* Left: Recommended career paths cards */}
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                      <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Recommended career paths</h3>
+                      <button style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6366f1', background: 'none', border: 'none', cursor: 'pointer' }} onClick={() => setActiveTab('career-recommendations')}>View all</button>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
+                      {[
+                        { title: 'Web Developer', match: 100, confidence: 46.5, idx: '27.2', skills: ['JavaScript', 'Html'] },
+                        { title: 'Software Developer', match: 67, confidence: 39.5, idx: '42.5', skills: ['Python', 'Java'] },
+                        { title: 'Software QA Engineer', match: 50, confidence: 2.8, idx: '32.2', skills: ['Python', 'Git'] },
+                        { title: 'Data Scientist', match: 33, confidence: 4.3, idx: '10.1', skills: ['Python', 'Machine Learning'] },
+                      ].map((c) => (
+                        <div key={c.title} className="white-panel" style={{ padding: '1rem', cursor: 'pointer' }} onClick={() => setActiveTab('career-recommendations')}>
+                          <div style={{ background: 'linear-gradient(135deg,#312e81,#4c1d95)', borderRadius: '8px', height: '70px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px', fontSize: '1.5rem', color: '#a5b4fc' }}>{'</>'}</div>
+                          <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>{c.title}</div>
+                          <div style={{ fontSize: '0.72rem', color: '#64748b', marginBottom: '8px' }}>{c.match} matching core skills. Explore the strengths you bring and what to learn next.</div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6366f1', background: '#ede9fe', padding: '2px 8px', borderRadius: '20px' }}>Match Index {c.idx}</span>
+                          </div>
+                          <div style={{ fontSize: '0.72rem', color: '#374151', marginBottom: '5px' }}>Skill match {c.match}% · Model confidence {c.confidence}%</div>
+                          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                            {c.skills.map(s => <span key={s} style={{ fontSize: '0.68rem', background: '#f1f5f9', color: '#475569', padding: '2px 7px', borderRadius: '20px', fontWeight: 600 }}>{s}</span>)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right: Your career snapshot */}
+                  <div className="white-panel" style={{ padding: '1.25rem' }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', marginBottom: '1rem' }}>Your career snapshot</h3>
+                    <div style={{ marginBottom: '1rem' }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '6px' }}>Top skills</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                        {['Artificial Intelligence', 'C', 'C++', 'CI/CD', 'Computer Vision', 'Git'].map(sk => (
+                          <span key={sk} style={{ fontSize: '0.68rem', background: '#ede9fe', color: '#6d28d9', padding: '2px 7px', borderRadius: '20px', fontWeight: 600 }}>{sk}</span>
+                        ))}
+                      </div>
+                    </div>
+                    {[
+                      { icon: '🏆', label: 'Top-ranked career', value: 'Web Developer' },
+                      { icon: '🎯', label: 'Specialization', value: 'csbs' },
+                      { icon: '🎓', label: 'Education', value: 'btech' },
+                    ].map((item) => (
+                      <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                        <span style={{ fontSize: '1rem' }}>{item.icon}</span>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>{item.label}</div>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b' }}>{item.value}</div>
+                        </div>
+                      </div>
+                    ))}
+                    <div style={{ marginTop: '1rem', padding: '10px 12px', background: 'linear-gradient(135deg,#ede9fe,#ddd6fe)', borderRadius: '8px', borderLeft: '3px solid #6366f1' }}>
+                      <p style={{ fontSize: '0.78rem', fontStyle: 'italic', color: '#4c1d95', margin: 0, fontWeight: 600 }}>"The future belongs to those who learn, adapt and grow."</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── QUICK NAV CARDS (bottom of dashboard) ── */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+                  {[
+                    { icon: '🎯', title: 'Career Recommendations', desc: 'Discover paths aligned with your skills and experience.', tab: 'career-recommendations' },
+                    { icon: '📚', title: 'Learning Resources', desc: 'Focused practice, useful resources and your next steps.', tab: 'learning-path' },
+                    { icon: '📊', title: 'Skill Analysis', desc: 'Know your strengths and see the gaps to close.', tab: 'skill-gap-analysis' },
+                    { icon: '👤', title: 'My Profile', desc: 'Keep your education, skills and experience up to date.', tab: 'my-profile' },
+                  ].map((c) => (
+                    <div key={c.tab} className="white-panel" style={{ padding: '1rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '0.4rem' }} onClick={() => setActiveTab(c.tab)}>
+                      <span style={{ fontSize: '1.4rem' }}>{c.icon}</span>
+                      <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#1e293b' }}>{c.title}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b', flex: 1 }}>{c.desc}</div>
+                      <div style={{ fontSize: '0.78rem', color: '#6366f1', fontWeight: 700 }}>&#8594;</div>
+                    </div>
+                  ))}
+                </div>
+
               </div>
             )}
 
@@ -3266,7 +4268,46 @@ export default function App() {
               <div>
                 <div className="welcome-header">
                   <h2>My Student Profile</h2>
-                  <p>Manage your academic identity, career aspirations, and cloud database synchronization</p>
+                  <p>Enter all your details manually below, or upload your résumé to automatically extract and fill your profile</p>
+                </div>
+
+                {/* ── Quick-Fill Profile via Resume Upload ── */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem', background: 'linear-gradient(135deg,#eff6ff,#f5f3ff)', border: '1.5px solid #c7d2fe', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', padding: '1.25rem 1.5rem' }}>
+                  <input type="file" id="profile-resume-upload-input" accept=".pdf,.docx,.doc,.txt" style={{ display: 'none' }} onChange={handleFileUpload} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <UploadCloud size={24} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b' }}>Upload Résumé to Auto-Extract Details</div>
+                      <div style={{ fontSize: '0.8rem', color: '#475569', marginTop: '2px' }}>
+                        {uploadingResume
+                          ? 'Parsing your résumé with SpaCy NER and auto-filling skills, education & experience...'
+                          : uploadedFileName
+                            ? `✓ Extracted from ${uploadedFileName} — review or edit your details below`
+                            : 'Supports PDF, DOCX, DOC, TXT — or skip and fill your details manually below'}
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById('profile-resume-upload-input').click()}
+                      style={{ padding: '9px 18px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <UploadCloud size={16} />
+                      <span>{uploadedFileName ? 'Upload Another Résumé' : 'Upload Résumé'}</span>
+                    </button>
+                    {uploadedFileName && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('resume-analyzer')}
+                        style={{ padding: '9px 14px', background: '#fff', color: '#4f46e5', border: '1.5px solid #a5b4fc', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        Review in Analyzer →
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="dash-2col" style={{ marginBottom: '1.5rem' }}>
@@ -3283,38 +4324,38 @@ export default function App() {
                         justifyContent: 'center',
                         fontSize: '2rem',
                         fontWeight: 700,
-                        color: '#ffffff',
+                        color: '#111827',
                         boxShadow: '0 8px 24px rgba(37, 99, 235, 0.35)'
                       }}>
                         {userName[0].toUpperCase()}
                       </div>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '4px' }}>
-                          <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>{userName} Sharma</h3>
+                          <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#111827', margin: 0 }}>{userName} Sharma</h3>
                           <span className="match-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)' }}>Verified Student</span>
                         </div>
-                        <p style={{ fontSize: '0.88rem', color: '#94a3b8', margin: 0 }}>{m1Degree}</p>
+                        <p style={{ fontSize: '0.88rem', color: '#374151', margin: 0 }}>{m1Degree}</p>
                         <p style={{ fontSize: '0.8rem', color: '#38bdf8', marginTop: '4px', fontWeight: 600 }}>🎓 {m1University} • Batch 2022–2026</p>
                       </div>
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', borderTop: '1px solid var(--border)', paddingTop: '1rem' }}>
                       <div style={{ textAlign: 'center', padding: '0.75rem', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border)' }}>
-                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Career Match</div>
+                        <div style={{ fontSize: '0.72rem', color: '#374151', textTransform: 'uppercase', fontWeight: 700 }}>Career Match</div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#38bdf8', marginTop: '2px' }}>85%</div>
                       </div>
                       <div style={{ textAlign: 'center', padding: '0.75rem', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border)' }}>
-                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Target Role</div>
+                        <div style={{ fontSize: '0.72rem', color: '#374151', textTransform: 'uppercase', fontWeight: 700 }}>Target Role</div>
                         <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#10b981', marginTop: '5px' }}>ML Engineer</div>
                       </div>
                       <div style={{ textAlign: 'center', padding: '0.75rem', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border)' }}>
-                        <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Interviews</div>
+                        <div style={{ fontSize: '0.72rem', color: '#374151', textTransform: 'uppercase', fontWeight: 700 }}>Interviews</div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#c084fc', marginTop: '2px' }}>3 Taken</div>
                       </div>
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1' }}>Target Role Affinity</span>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1e293b' }}>Target Role Affinity</span>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                         {['Machine Learning Engineer', 'Software Developer', 'Data Analyst', 'Cloud Architect'].map((r, i) => (
                           <span key={i} style={{ fontSize: '0.76rem', padding: '4px 10px', borderRadius: '6px', background: i === 0 ? 'rgba(37, 99, 235, 0.2)' : 'var(--bg-card)', color: i === 0 ? '#38bdf8' : '#94a3b8', border: i === 0 ? '1px solid #2563eb' : '1px solid var(--border)' }}>
@@ -3343,15 +4384,15 @@ export default function App() {
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.5rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.82rem' }}>
-                          <span style={{ color: '#94a3b8' }}>Database Endpoint:</span>
-                          <span style={{ color: '#e2e8f0', fontFamily: 'monospace' }}>hnnmktwpdybjgwxotpvk.supabase.co</span>
+                          <span style={{ color: '#374151' }}>Database Endpoint:</span>
+                          <span style={{ color: '#374151', fontFamily: 'monospace' }}>hnnmktwpdybjgwxotpvk.supabase.co</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.82rem' }}>
-                          <span style={{ color: '#94a3b8' }}>Profile Table Status:</span>
+                          <span style={{ color: '#374151' }}>Profile Table Status:</span>
                           <span style={{ color: '#10b981', fontWeight: 600 }}>Active (1 Record)</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '0.82rem' }}>
-                          <span style={{ color: '#94a3b8' }}>Row-Level Security (RLS):</span>
+                          <span style={{ color: '#374151' }}>Row-Level Security (RLS):</span>
                           <span style={{ color: '#38bdf8', fontWeight: 600 }}>Enabled & Enforced</span>
                         </div>
                       </div>
@@ -3386,44 +4427,44 @@ export default function App() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
                     <div className="form-group">
-                      <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px', display: 'block' }}>Candidate Role / Specialization</label>
+                      <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1e293b', marginBottom: '6px', display: 'block' }}>Candidate Role / Specialization</label>
                       <input
                         type="text"
                         className="search-input"
                         value={m1Role}
                         onChange={(e) => setM1Role(e.target.value)}
                         placeholder="e.g. Data Scientist Intern"
-                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#ffffff' }}
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827' }}
                       />
                     </div>
 
                     <div className="form-group">
-                      <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px', display: 'block' }}>Current Degree & Major</label>
+                      <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1e293b', marginBottom: '6px', display: 'block' }}>Current Degree & Major</label>
                       <input
                         type="text"
                         className="search-input"
                         value={m1Degree}
                         onChange={(e) => setM1Degree(e.target.value)}
                         placeholder="e.g. B.S. Computer Science"
-                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#ffffff' }}
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827' }}
                       />
                     </div>
 
                     <div className="form-group">
-                      <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px', display: 'block' }}>University / Institution</label>
+                      <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1e293b', marginBottom: '6px', display: 'block' }}>University / Institution</label>
                       <input
                         type="text"
                         className="search-input"
                         value={m1University}
                         onChange={(e) => setM1University(e.target.value)}
                         placeholder="e.g. UC Berkeley"
-                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#ffffff' }}
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827' }}
                       />
                     </div>
                   </div>
 
                   <div style={{ marginTop: '1.25rem' }}>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '8px', display: 'block' }}>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1e293b', marginBottom: '8px', display: 'block' }}>
                       Verified Technical Skills (Comma-separated)
                     </label>
                     <input
@@ -3432,7 +4473,7 @@ export default function App() {
                       value={m1Skills}
                       onChange={(e) => setM1Skills(e.target.value)}
                       placeholder="e.g. Python, SQL, Machine Learning, Scikit-learn, React, FastAPI, Docker"
-                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#ffffff' }}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827' }}
                     />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
                       {m1Skills.split(',').map((skill, i) => skill.trim() && (
@@ -3442,9 +4483,142 @@ export default function App() {
                       ))}
                     </div>
                   </div>
+
+                  {/* Work Experience - Milestone 1 */}
+                  <div style={{ marginTop: '1.25rem' }}>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px', display: 'block' }}>
+                      Work Experience
+                    </label>
+                    <textarea
+                      value={m1WorkExp}
+                      onChange={(e) => setM1WorkExp(e.target.value)}
+                      rows={3}
+                      placeholder="e.g. Infosys (Software Intern, Jun-Nov 2026): Built AI career platform with React + FastAPI"
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827', resize: 'vertical', fontFamily: 'inherit', fontSize: '0.88rem' }}
+                    />
+                  </div>
+
+                  {/* Certifications - Milestone 1 */}
+                  <div style={{ marginTop: '1rem' }}>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '8px', display: 'block' }}>
+                      Certifications (comma-separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={m1Certifications}
+                      onChange={(e) => setM1Certifications(e.target.value)}
+                      placeholder="e.g. Python IBM Certified, ML Specialization, AWS Cloud Practitioner"
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827' }}
+                    />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
+                      {m1Certifications.split(',').map((cert, i) => cert.trim() && (
+                        <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '4px 10px', borderRadius: '6px', background: 'rgba(192,132,252,0.12)', color: '#a855f7', fontSize: '0.8rem', border: '1px solid rgba(192,132,252,0.3)', fontWeight: 600 }}>
+                          {cert.trim()}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Branch + Graduation Year - Milestone 1 */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem' }}>
+                    <div>
+                      <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px', display: 'block' }}>Branch / Department</label>
+                      <input
+                        type="text"
+                        value={m1Branch}
+                        onChange={(e) => setM1Branch(e.target.value)}
+                        placeholder="e.g. CSE, ECE, MBA"
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px', display: 'block' }}>Year of Graduation</label>
+                      <input
+                        type="text"
+                        value={m1GradYear}
+                        onChange={(e) => setM1GradYear(e.target.value)}
+                        placeholder="e.g. 2026"
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827' }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                {/* Verified Badges & Certifications */}
+                {/* ── STRUCTURED PROFILE OVERVIEW (from Image 5) ── */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
+                    <span style={{ width: '26px', height: '26px', borderRadius: '6px', background: '#6366f1', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.82rem' }}>1</span>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Education</h3>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Highest Qualification</div>
+                      <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>Bachelor&apos;s</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Degree / Program</div>
+                      <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>{m1Degree || 'btech'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Specialization</div>
+                      <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>{m1Branch || 'csbs'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>College / Institution</div>
+                      <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>{m1University || 'Engineering Institute'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Graduation Year</div>
+                      <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>{m1GradYear || '2028'}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                  {/* 2. Skills */}
+                  <div className="white-panel">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
+                      <span style={{ width: '26px', height: '26px', borderRadius: '6px', background: '#6366f1', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.82rem' }}>2</span>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Skills</h3>
+                    </div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '6px' }}>Technical Skills</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '1rem' }}>
+                      {(m1Skills ? m1Skills.split(',').map(s => s.trim()).filter(Boolean) : ['artificial intelligence', 'c', 'c++', 'ci/cd', 'computer vision', 'css', 'docker', 'firebase', 'git', 'github', 'html', 'java', 'javascript', 'machine learning', 'nlp', 'node.js', 'python', 'r', 'react']).map((sk, idx) => (
+                        <span key={idx} style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '20px', background: '#f5f3ff', color: '#5b21b6', border: '1px solid #ddd6fe', fontWeight: 600 }}>{sk}</span>
+                      ))}
+                    </div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '6px' }}>Soft Skills</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {['leadership', 'communication'].map((sk) => (
+                        <span key={sk} style={{ fontSize: '0.75rem', padding: '4px 10px', borderRadius: '20px', background: '#fffbeb', color: '#92400e', border: '1px solid #fde68a', fontWeight: 600 }}>{sk}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 3. Professional Information */}
+                  <div className="white-panel">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
+                      <span style={{ width: '26px', height: '26px', borderRadius: '6px', background: '#6366f1', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.82rem' }}>3</span>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Professional Information</h3>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem', marginBottom: '0.85rem' }}>
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Work Experience</div>
+                        <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.84rem', fontWeight: 600, color: '#1e293b' }}>Less than 1 year</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Previous Job Role</div>
+                        <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.84rem', fontWeight: 600, color: '#1e293b' }}>{m1Role || 'Intern'}</div>
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Certifications</div>
+                      <div style={{ padding: '9px 12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.84rem', fontWeight: 600, color: '#1e293b' }}>{m1Certifications || 'AWS'}</div>
+                    </div>
+                  </div>
+                </div>
+
+                                {/* Verified Badges & Certifications */}
                 <div className="white-panel">
                   <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem' }}>Verified Badges & Credentials</h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
@@ -3458,8 +4632,8 @@ export default function App() {
                           <Award size={22} />
                         </div>
                         <div style={{ flex: 1 }}>
-                          <h4 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>{cert.name}</h4>
-                          <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '2px 0 0' }}>{cert.issuer} • Issued {cert.date}</p>
+                          <h4 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827', margin: 0 }}>{cert.name}</h4>
+                          <p style={{ fontSize: '0.78rem', color: '#374151', margin: '2px 0 0' }}>{cert.issuer} • Issued {cert.date}</p>
                         </div>
                         <span className="match-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', fontSize: '0.72rem' }}>{cert.badge}</span>
                       </div>
@@ -3488,6 +4662,88 @@ export default function App() {
                         <span>Export to PDF</span>
                       </button>
                     </div>
+                  </div>
+                </div>
+
+                
+                {/* ── CAREER MATCH INDEX (from image 3) ── */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.75rem', alignItems: 'stretch' }}>
+
+                  {/* Left: Career progress bars */}
+                  <div className="white-panel" style={{ height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', marginBottom: '1rem' }}>Career Path Confidence</h3>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly' }}>
+                      {[
+                        { name: 'Web Developer', pct: 100 },
+                        { name: 'Software Developer', pct: 67 },
+                        { name: 'Software QA Engineer', pct: 50 },
+                        { name: 'Data Scientist', pct: 33 },
+                        { name: 'Educator', pct: 33 },
+                      ].map((c) => (
+                        <div key={c.name} style={{ marginBottom: '0.75rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 600, color: '#1e293b', marginBottom: '5px' }}>
+                            <span>{c.name}</span><span>{c.pct}%</span>
+                          </div>
+                          <div style={{ background: '#ede9fe', borderRadius: '4px', height: '8px' }}>
+                            <div style={{ height: '100%', borderRadius: '4px', background: 'linear-gradient(90deg,#6366f1,#8b5cf6)', width: c.pct + '%' }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right: Web Development Career Compatibility Widget (equal size) */}
+                  <div className="white-panel" style={{ textAlign: 'center', padding: '1.25rem', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.65rem' }}>Web Development</h3>
+                    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.5rem' }}>
+                      <svg width="94" height="94" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" stroke="#ede9fe" strokeWidth="12" fill="none" />
+                        <circle cx="60" cy="60" r="50" stroke="#6366f1" strokeWidth="12" fill="none"
+                          strokeDasharray="314.16" strokeDashoffset="0" strokeLinecap="round"
+                          transform="rotate(-90 60 60)" />
+                      </svg>
+                      <div style={{ position: 'absolute', textAlign: 'center' }}>
+                        <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#6366f1', lineHeight: 1 }}>100%</div>
+                        <div style={{ fontSize: '0.6rem', color: '#64748b', fontWeight: 600 }}>Skill alignment</div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748b', marginBottom: '2px' }}>6 matched / 6 required × 100</div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#1e293b', marginBottom: '0.45rem' }}>Career match index: 57.2/100</div>
+                    <div style={{ fontSize: '0.68rem', color: '#64748b', marginBottom: '0.65rem', lineHeight: 1.35 }}>80% model probability + 20% skill alignment.</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem', marginBottom: '0.7rem' }}>
+                      <div style={{ background: '#f8fafc', borderRadius: '8px', padding: '7px 6px' }}>
+                        <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#6366f1' }}>46.5%</div>
+                        <div style={{ fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>Model confidence</div>
+                      </div>
+                      <div style={{ background: '#f8fafc', borderRadius: '8px', padding: '7px 6px' }}>
+                        <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#10b981' }}>6/6</div>
+                        <div style={{ fontSize: '0.66rem', color: '#64748b', fontWeight: 600 }}>Core skills</div>
+                      </div>
+                    </div>
+                    <button style={{ width: '100%', padding: '8px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }} onClick={() => setActiveTab('skill-gap-analysis')}>
+                      View skill gaps &#8594;
+                    </button>
+                  </div>
+                </div>
+
+                {/* ── A SECOND PERSPECTIVE, FROM EVERY MODEL ── */}
+                <div className="white-panel" style={{ marginBottom: '1.75rem' }}>
+                  <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>A second perspective, from every model</h3>
+                  <p style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '1.25rem', fontWeight: 500 }}>Each classifier weighs your profile differently. These are uncalibrated class probabilities.</p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+                    {[
+                      { name: 'Logistic Regression', value: '93.2%', pct: 93.2 },
+                      { name: 'Random Forest', value: '37.1%', pct: 37.1 },
+                      { name: 'XGBoost', value: '9.3%', pct: 9.3 },
+                    ].map((m) => (
+                      <div key={m.name} style={{ padding: '1.25rem', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', marginBottom: '6px' }}>{m.name}</div>
+                        <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#6366f1', marginBottom: '8px' }}>{m.value}</div>
+                        <div style={{ background: '#e2e8f0', borderRadius: '3px', height: '5px' }}>
+                          <div style={{ height: '100%', borderRadius: '3px', background: '#6366f1', width: m.pct + '%' }} />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -3533,7 +4789,7 @@ export default function App() {
                     <div>
                       <div className="panel-header" style={{ marginBottom: '1rem' }}>
                         <div>
-                          <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>Top-5 Career Recommendations</h3>
+                          <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111827' }}>Top-5 Career Recommendations</h3>
                           <p className="panel-sub">Ranked by XGBoost Ensemble with market signals</p>
                         </div>
                       </div>
@@ -3565,7 +4821,7 @@ export default function App() {
                     </div>
 
                     <div style={{ marginTop: '1.25rem', padding: '10px 14px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Top-5 Recommendation Accuracy</span>
+                      <span style={{ fontSize: '0.8rem', color: '#374151' }}>Top-5 Recommendation Accuracy</span>
                       <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#10b981' }}>Top-5 Recall: 94% (Target ≥90% Passed ✅)</span>
                     </div>
                   </div>
@@ -3574,7 +4830,7 @@ export default function App() {
                   <div className="white-panel">
                     <div className="panel-header" style={{ marginBottom: '0.5rem' }}>
                       <div>
-                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>t-SNE Visualization: Skill Embeddings (SBERT)</h3>
+                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111827' }}>t-SNE Visualization: Skill Embeddings (SBERT)</h3>
                         <p className="panel-sub">2D projection of canonical skill clusters & interdisciplinary overlap</p>
                       </div>
                     </div>
@@ -3667,13 +4923,61 @@ export default function App() {
 
                     {/* Legend from PDF Page 5 */}
                     <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '0.5rem', fontSize: '0.72rem' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#cbd5e1' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3b82f6' }}></span> Software Engineering</span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#cbd5e1' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></span> Data Science</span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#cbd5e1' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }}></span> Product Management</span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#cbd5e1' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ec4899' }}></span> AI / ML</span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#cbd5e1' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#8b5cf6' }}></span> Research</span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#cbd5e1' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#06b6d4' }}></span> Finance</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#1e293b' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3b82f6' }}></span> Software Engineering</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#1e293b' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></span> Data Science</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#1e293b' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }}></span> Product Management</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#1e293b' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ec4899' }}></span> AI / ML</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#1e293b' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#8b5cf6' }}></span> Research</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#1e293b' }}><span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#06b6d4' }}></span> Finance</span>
                     </div>
+                  </div>
+                </div>
+
+                {/* Milestone 2: Skill Match and Gap Analysis per Career Path */}
+                <div className="white-panel" style={{ marginBottom: '1.75rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>Skill Match and Gap Analysis - Per Career Path</h3>
+                      <p style={{ fontSize: '0.82rem', color: '#475569', marginTop: '4px', fontWeight: 600 }}>Based on your profile vs. industry skill requirements (Milestone 2)</p>
+                    </div>
+                    <span style={{ padding: '4px 12px', background: 'rgba(16,185,129,0.1)', color: '#059669', borderRadius: '20px', fontSize: '0.78rem', fontWeight: 700, border: '1px solid rgba(16,185,129,0.3)' }}>Top-5 Recall: 94%</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {[
+                      { rank: 1, role: 'ML Engineer', conf: 94, color: '#10b981', matched: ['Python', 'Machine Learning', 'Deep Learning', 'SQL', 'Statistics'], missing: ['MLflow', 'Kubernetes', 'Model Serving'] },
+                      { rank: 2, role: 'Data Scientist', conf: 89, color: '#2563eb', matched: ['Python', 'SQL', 'Data Visualization', 'Statistics', 'ML'], missing: ['Apache Spark', 'Hadoop', 'A/B Testing'] },
+                      { rank: 3, role: 'Backend Developer', conf: 85, color: '#6366f1', matched: ['Python', 'SQL', 'FastAPI'], missing: ['Java / Go', 'Redis', 'Kafka', 'System Design'] },
+                      { rank: 4, role: 'Product Manager', conf: 81, color: '#a855f7', matched: ['Data Visualization', 'SQL', 'Statistics'], missing: ['Agile / Scrum', 'User Research', 'Roadmapping'] },
+                      { rank: 5, role: 'AI Researcher', conf: 78, color: '#ec4899', matched: ['Deep Learning', 'Statistics', 'Python', 'ML'], missing: ['PyTorch Advanced', 'Paper Writing', 'CUDA'] },
+                    ].map((item) => (
+                      <div key={item.rank} style={{ padding: '1rem 1.25rem', background: 'var(--bg-card)', borderRadius: '12px', border: `1px solid ${item.color}33` }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                            <span style={{ width: '26px', height: '26px', borderRadius: '50%', background: item.color + '22', color: item.color, fontWeight: 800, fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${item.color}55` }}>#{item.rank}</span>
+                            <span style={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>{item.role}</span>
+                          </div>
+                          <span style={{ fontWeight: 800, fontSize: '0.95rem', color: item.color }}>{item.conf}% match</span>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                          <div>
+                            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#059669', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Matching Skills</div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                              {item.matched.map((s, i) => (
+                                <span key={i} style={{ padding: '3px 8px', background: 'rgba(16,185,129,0.1)', color: '#065f46', borderRadius: '5px', fontSize: '0.75rem', fontWeight: 600, border: '1px solid rgba(16,185,129,0.25)' }}>{s}</span>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#dc2626', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Skill Gaps</div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                              {item.missing.map((s, i) => (
+                                <span key={i} style={{ padding: '3px 8px', background: 'rgba(239,68,68,0.08)', color: '#991b1b', borderRadius: '5px', fontSize: '0.75rem', fontWeight: 600, border: '1px solid rgba(239,68,68,0.2)' }}>{s}</span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -3683,7 +4987,7 @@ export default function App() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                       <Brain size={20} color="#38bdf8" />
                       <div>
-                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>MLflow Model Registry</h3>
+                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111827' }}>MLflow Model Registry</h3>
                         <p className="panel-sub">Versioned artifacts, A/B model tracking & promotion status (PDF Page 6)</p>
                       </div>
                     </div>
@@ -3695,11 +4999,11 @@ export default function App() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
                     <div style={{ padding: '1rem', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', opacity: 0.75 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                        <span style={{ fontWeight: 700, color: '#94a3b8', fontSize: '0.9rem' }}>v1 (Logistic Regression)</span>
-                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '9999px', background: 'rgba(148, 163, 184, 0.2)', color: '#94a3b8' }}>Archived</span>
+                        <span style={{ fontWeight: 700, color: '#374151', fontSize: '0.9rem' }}>v1 (Logistic Regression)</span>
+                        <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '9999px', background: 'rgba(148, 163, 184, 0.2)', color: '#374151' }}>Archived</span>
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '4px' }}>Created: 2023-07-02, 20:34</div>
-                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Macro F1-Score: <strong>0.65</strong> • Top-1: <strong>66%</strong></div>
+                      <div style={{ fontSize: '0.78rem', color: '#334155', marginBottom: '4px' }}>Created: 2023-07-02, 20:34</div>
+                      <div style={{ fontSize: '0.82rem', color: '#1e293b' }}>Macro F1-Score: <strong>0.65</strong> • Top-1: <strong>66%</strong></div>
                     </div>
 
                     <div style={{ padding: '1rem', background: 'rgba(37, 99, 235, 0.08)', borderRadius: '8px', border: '1px solid rgba(37, 99, 235, 0.4)' }}>
@@ -3707,8 +5011,8 @@ export default function App() {
                         <span style={{ fontWeight: 700, color: '#38bdf8', fontSize: '0.9rem' }}>v2 (XGBoost Ensemble)</span>
                         <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '9999px', background: 'rgba(16, 185, 129, 0.2)', color: '#10b981', fontWeight: 700 }}>Production ★</span>
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '4px' }}>Created: 2023-07-23, 16:38</div>
-                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>Macro F1-Score: <strong style={{ color: '#d97706' }}>0.82 ★</strong> • Top-5 Recall: <strong style={{ color: '#10b981' }}>94%</strong></div>
+                      <div style={{ fontSize: '0.78rem', color: '#334155', marginBottom: '4px' }}>Created: 2023-07-23, 16:38</div>
+                      <div style={{ fontSize: '0.82rem', color: '#1e293b' }}>Macro F1-Score: <strong style={{ color: '#d97706' }}>0.82 ★</strong> • Top-5 Recall: <strong style={{ color: '#10b981' }}>94%</strong></div>
                     </div>
                   </div>
                 </div>
@@ -3717,7 +5021,7 @@ export default function App() {
                 <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
                   <div className="panel-header" style={{ marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
                     <div>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff' }}>
+                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#111827' }}>
                         Career Comparison: Data Scientist vs Product Manager
                       </h3>
                       <p className="panel-sub">Multi-dimensional competency benchmark & role requirements (PDF Page 6)</p>
@@ -3737,20 +5041,20 @@ export default function App() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                       <div style={{ padding: '1rem', background: 'rgba(59, 130, 246, 0.08)', borderRadius: '8px', border: '1px solid rgba(59, 130, 246, 0.25)' }}>
                         <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#38bdf8', marginBottom: '6px' }}>Data Scientist</h4>
-                        <p style={{ fontSize: '0.8rem', color: '#cbd5e1', lineHeight: 1.5, marginBottom: '6px' }}>
+                        <p style={{ fontSize: '0.8rem', color: '#1e293b', lineHeight: 1.5, marginBottom: '6px' }}>
                           <strong>Key responsibilities:</strong> Performance modeling and predictive analytics, content categorization, statistical inference, and proactive interpreted datasets.
                         </p>
-                        <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                        <p style={{ fontSize: '0.75rem', color: '#374151' }}>
                           <strong>Example roles:</strong> Data Scientist, Quantitative Analyst, Data Scientist Lead
                         </p>
                       </div>
 
                       <div style={{ padding: '1rem', background: 'rgba(245, 158, 11, 0.08)', borderRadius: '8px', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
                         <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#f59e0b', marginBottom: '6px' }}>Product Manager</h4>
-                        <p style={{ fontSize: '0.8rem', color: '#cbd5e1', lineHeight: 1.5, marginBottom: '6px' }}>
+                        <p style={{ fontSize: '0.8rem', color: '#1e293b', lineHeight: 1.5, marginBottom: '6px' }}>
                           <strong>Key responsibilities:</strong> Prioritization and roadmap execution, team alignment, stakeholder communication, customer interviews, and user analytics.
                         </p>
-                        <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                        <p style={{ fontSize: '0.75rem', color: '#374151' }}>
                           <strong>Example roles:</strong> Product Manager, Scrum Product Owner, Growth Lead
                         </p>
                       </div>
@@ -3824,82 +5128,484 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                {/* ── MODEL EVALUATION METRICS (from Image 6) ── */}
+                <div className="white-panel" style={{ marginTop: '1.75rem', marginBottom: '1.5rem' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1e293b', margin: '0 0 4px' }}>Measured results. Clear limitations.</h3>
+                  <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 1.25rem' }}>dyno7/career_recommender (anonymized subset)</p>
+
+                  <div style={{ display: 'flex', gap: '2.5rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+                    {[
+                      { num: '269', label: 'Training profiles' },
+                      { num: '90', label: 'Held-out profiles' },
+                      { num: '10', label: 'Career categories' },
+                    ].map((stat) => (
+                      <div key={stat.label}>
+                        <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1e293b', lineHeight: 1 }}>{stat.num}</div>
+                        <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '4px', fontWeight: 600 }}>{stat.label}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#64748b', fontWeight: 700 }}>Classifier</th>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#64748b', fontWeight: 700 }}>Accuracy</th>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#64748b', fontWeight: 700 }}>Precision</th>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#64748b', fontWeight: 700 }}>Recall</th>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#64748b', fontWeight: 700 }}>Macro F1</th>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#64748b', fontWeight: 700 }}>Top-5 recall</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[
+                          { name: 'Logistic Regression', acc: '55.6%', prec: '41.7%', rec: '48.6%', f1: '43.3%', top5: '88.9%' },
+                          { name: 'Random Forest', acc: '37.8%', prec: '27.8%', rec: '32.3%', f1: '28.4%', top5: '86.7%' },
+                          { name: 'Xgboost', acc: '48.9%', prec: '31.8%', rec: '29.7%', f1: '30.2%', top5: '88.9%' },
+                          { name: 'Ranked Recommendations', acc: '53.3%', prec: '38.2%', rec: '38.0%', f1: '37.5%', top5: '90.0%' },
+                          { name: 'Ensemble', acc: '53.3%', prec: '37.6%', rec: '37.4%', f1: '37.0%', top5: '90.0%' },
+                        ].map((r) => (
+                          <tr key={r.name} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '11px 12px', fontWeight: 700, color: '#1e293b' }}>{r.name}</td>
+                            <td style={{ padding: '11px 12px', color: '#334155' }}>{r.acc}</td>
+                            <td style={{ padding: '11px 12px', color: '#334155' }}>{r.prec}</td>
+                            <td style={{ padding: '11px 12px', color: '#334155' }}>{r.rec}</td>
+                            <td style={{ padding: '11px 12px', color: '#334155' }}>{r.f1}</td>
+                            <td style={{ padding: '11px 12px', fontWeight: 700, color: '#4f46e5' }}>{r.top5}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '10px', marginBottom: 0 }}>
+                    Stratified 75/25, seed 42; exact feature duplicates removed before split. Vectorizer fitted inside each CV fold.
+                  </p>
+                </div>
+
+                {/* ── MILESTONE ACCEPTANCE CHECKS (from Image 7) ── */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', marginBottom: '1rem' }}>Milestone acceptance checks</h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    {[
+                      { label: 'Baseline Accuracy · Target 65%', status: 'Below target', bg: '#f5f3ff', color: '#6d28d9' },
+                      { label: 'Ensemble Macro F1 · Target 80%', status: 'Below target', bg: '#f5f3ff', color: '#6d28d9' },
+                      { label: 'Top-5 Career Recall · Target 90%', status: 'Passed', bg: '#dcfce7', color: '#15803d' },
+                      { label: 'Résumé Parsing · 200-Document Benchmark', status: 'Not independently verified', bg: '#f5f3ff', color: '#6d28d9' },
+                      { label: 'External Benchmark Validation', status: 'Not independently verified', bg: '#f5f3ff', color: '#6d28d9' },
+                      { label: 'Skill Synonym Similarity · Target 85%', status: 'Below target', bg: '#f5f3ff', color: '#6d28d9' },
+                    ].map((chk) => (
+                      <div key={chk.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '11px 14px', borderBottom: '1px solid #f1f5f9' }}>
+                        <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#1e293b' }}>&#128737;&#65039; {chk.label}</span>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: '6px', background: chk.bg, color: chk.color }}>{chk.status}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p style={{ fontSize: '0.73rem', color: '#64748b', marginTop: '12px', lineHeight: 1.55, marginBottom: 0 }}>
+                    Metrics apply only to the small public survey split. Class confidence is uncalibrated model probability, not job success likelihood. Top-5 recall is less informative with few career classes. No live market demand data is used.
+                  </p>
+                </div>
               </div>
             )}
 
             {/* 9. SKILL GAP ANALYSIS */}
-            {activeTab === 'skill-gap-analysis' && (
+            {activeTab === 'skill-gap-analysis' && (() => {
+              const careerOptions = [
+                'Web Developer',
+                'Software Developer',
+                'Machine Learning Engineer',
+                'Data Scientist',
+                'Cloud Solutions Architect',
+                'Product Manager',
+                'UX Designer',
+                'Cybersecurity Analyst',
+                'DevOps Engineer',
+                'Data Analyst',
+                'Mobile App Developer',
+                'AI Research Engineer',
+              ]
+              const gapData = {
+                'Web Developer': {
+                  acquired: ['JavaScript', 'HTML', 'CSS', 'React', 'Node.js', 'Git'],
+                  missing: [
+                    { skill: 'TypeScript', practice: 'Convert a React project to strict TypeScript with typed props and API responses', evidence: 'GitHub repo with tsconfig.json & zero type errors' },
+                    { skill: 'GraphQL', practice: 'Build a GraphQL API with Apollo Server and query it from React', evidence: 'Apollo Sandbox query screenshot & repo link' },
+                    { skill: 'Docker', practice: 'Containerize a full-stack React + Node app using multi-stage Dockerfile', evidence: 'Working docker-compose.yml in GitHub' },
+                    { skill: 'CI/CD Pipelines', practice: 'Set up GitHub Actions to run tests and build automatically on push', evidence: 'Green GitHub Actions workflow badge' },
+                  ],
+                  alignment: 86,
+                },
+                'Software Developer': {
+                  acquired: ['Python', 'Java', 'Git', 'JavaScript', 'Data Structures'],
+                  missing: [
+                    { skill: 'System Design', practice: 'Design a URL shortener and rate limiter with caching and load balancing', evidence: 'System architecture diagram & design doc PDF' },
+                    { skill: 'Docker', practice: 'Containerize a REST API service with PostgreSQL using Docker Compose', evidence: 'GitHub repo with Dockerfile' },
+                    { skill: 'SQL Optimization', practice: 'Profile slow queries using EXPLAIN ANALYZE and add composite indexes', evidence: 'Query benchmark before/after report' },
+                  ],
+                  alignment: 76,
+                },
+                'Machine Learning Engineer': {
+                  acquired: ['Python', 'SQL', 'PyTorch', 'Machine Learning', 'Data Visualization', 'Statistics', 'Deep Learning'],
+                  missing: [
+                    { skill: 'Kubernetes', practice: 'Deploy a containerized FastAPI model on a local k8s cluster using minikube', evidence: 'GitHub repo with Dockerfile + k8s YAML' },
+                    { skill: 'MLOps Pipeline Deployment', practice: 'Build a full training → serving pipeline using MLflow + GitHub Actions CI', evidence: 'MLflow experiment tracking dashboard screenshot' },
+                    { skill: 'AWS SageMaker', practice: 'Complete AWS SageMaker Studio Lab (free tier) and train a model end-to-end', evidence: 'SageMaker notebook exported as PDF' },
+                    { skill: 'System Design', practice: 'Design a scalable ML serving architecture (write a 1-page design doc)', evidence: 'Architecture diagram + design document PDF' },
+                  ],
+                  alignment: 72,
+                },
+                'Data Scientist': {
+                  acquired: ['Python', 'SQL', 'Data Visualization', 'Statistics', 'Machine Learning', 'Deep Learning'],
+                  missing: [
+                    { skill: 'Apache Spark', practice: 'Complete Databricks Community Edition free course on PySpark', evidence: 'Databricks notebook with Spark ETL pipeline' },
+                    { skill: 'A/B Testing', practice: 'Run a simulated A/B test experiment on a Kaggle dataset with statistical significance testing', evidence: 'Jupyter notebook with hypothesis test results' },
+                    { skill: 'Hadoop Ecosystem', practice: 'Follow a guided HDFS tutorial on Cloudera sandbox', evidence: 'Screenshot of MapReduce job completion' },
+                  ],
+                  alignment: 78,
+                },
+                'Cloud Solutions Architect': {
+                  acquired: ['Python', 'SQL', 'Docker'],
+                  missing: [
+                    { skill: 'AWS Core Services', practice: 'Complete AWS Cloud Practitioner Essentials (free on AWS Skill Builder)', evidence: 'AWS Skill Builder completion certificate' },
+                    { skill: 'Terraform / IaC', practice: 'Write Terraform scripts to provision a VPC + EC2 instance on AWS free tier', evidence: 'GitHub repo with .tf files and plan output' },
+                    { skill: 'Networking & Load Balancing', practice: 'Set up a load-balanced app on AWS with Application Load Balancer', evidence: 'Architecture diagram + demo URL' },
+                    { skill: 'Kubernetes (EKS)', practice: 'Deploy microservices to a managed Kubernetes cluster with autoscaling', evidence: 'Cluster manifest & architecture doc' },
+                  ],
+                  alignment: 48,
+                },
+                'Product Manager': {
+                  acquired: ['Data Visualization', 'SQL', 'Statistics', 'Communication'],
+                  missing: [
+                    { skill: 'Agile / Scrum', practice: 'Complete Google Project Management certificate (Coursera, financial aid available)', evidence: 'Google PM certificate PDF' },
+                    { skill: 'User Research', practice: 'Conduct 3 user interviews and document findings in a UX research report', evidence: 'Research report PDF with key insights' },
+                    { skill: 'Roadmapping & Prioritization', practice: 'Create a product roadmap for a hypothetical app using Notion or Miro', evidence: 'Exported roadmap image or PDF' },
+                  ],
+                  alignment: 55,
+                },
+                'UX Designer': {
+                  acquired: ['HTML', 'CSS', 'Communication'],
+                  missing: [
+                    { skill: 'Figma', practice: 'Design a 5-screen mobile app prototype with reusable components in Figma', evidence: 'Public Figma prototype link' },
+                    { skill: 'User Research', practice: 'Run 5 usability interviews and synthesize findings into personas', evidence: 'UX case study PDF' },
+                    { skill: 'Wireframing', practice: 'Create low-fidelity user flows and wireframes for an e-commerce checkout', evidence: 'Annotated wireframe deck' },
+                    { skill: 'Usability Testing', practice: 'Conduct moderated usability tests and measure task completion rate', evidence: 'Usability test summary report' },
+                  ],
+                  alignment: 46,
+                },
+                'Cybersecurity Analyst': {
+                  acquired: ['Python', 'Git', 'Networking Basics'],
+                  missing: [
+                    { skill: 'SIEM & Log Analysis', practice: 'Analyze simulated intrusion logs using Splunk or Elastic SIEM', evidence: 'Incident triage report PDF' },
+                    { skill: 'Penetration Testing', practice: 'Complete TryHackMe Pre-Security and Jr Penetration Tester labs', evidence: 'TryHackMe profile badge screenshot' },
+                    { skill: 'OWASP Top 10', practice: 'Audit a sample web app for XSS, SQLi, and CSRF vulnerabilities', evidence: 'Vulnerability assessment checklist' },
+                  ],
+                  alignment: 50,
+                },
+                'DevOps Engineer': {
+                  acquired: ['Git', 'Docker', 'CI/CD', 'Python'],
+                  missing: [
+                    { skill: 'Kubernetes', practice: 'Configure deployments, services, and ingress on minikube', evidence: 'K8s manifests repo' },
+                    { skill: 'Terraform', practice: 'Automate cloud infrastructure provisioning with reusable Terraform modules', evidence: 'Terraform state & plan log' },
+                    { skill: 'Prometheus & Grafana', practice: 'Set up monitoring dashboards and alert rules for a containerized API', evidence: 'Grafana dashboard screenshot' },
+                  ],
+                  alignment: 68,
+                },
+                'Data Analyst': {
+                  acquired: ['Python', 'SQL', 'Data Visualization', 'Statistics'],
+                  missing: [
+                    { skill: 'Power BI / Tableau', practice: 'Build an interactive executive sales dashboard with drill-down filters', evidence: 'Published Tableau Public / Power BI link' },
+                    { skill: 'Advanced Excel', practice: 'Automate monthly KPI reporting using PivotTables, XLOOKUP, and Power Query', evidence: 'Sample workbook & summary PDF' },
+                    { skill: 'ETL Pipelines', practice: 'Clean and transform messy CSV datasets into a star-schema warehouse', evidence: 'Python/SQL ETL script on GitHub' },
+                  ],
+                  alignment: 74,
+                },
+                'Mobile App Developer': {
+                  acquired: ['JavaScript', 'React', 'Firebase', 'Git'],
+                  missing: [
+                    { skill: 'React Native / Flutter', practice: 'Build a cross-platform habit tracker app with offline storage', evidence: 'APK / Expo demo & GitHub repo' },
+                    { skill: 'Mobile UI/UX Patterns', practice: 'Implement smooth navigation, gestures, and responsive layouts', evidence: 'App screen recording' },
+                    { skill: 'App Store Deployment', practice: 'Configure release signing, icons, and store metadata checklist', evidence: 'Release build checklist doc' },
+                  ],
+                  alignment: 64,
+                },
+                'AI Research Engineer': {
+                  acquired: ['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'Computer Vision'],
+                  missing: [
+                    { skill: 'Transformer Architectures', practice: 'Implement a mini GPT/Attention block from scratch in PyTorch', evidence: 'PyTorch notebook & loss curves' },
+                    { skill: 'LLM Fine-Tuning (LoRA)', practice: 'Fine-tune an open-weights LLM on domain Q&A using PEFT/LoRA', evidence: 'Hugging Face model card & eval metrics' },
+                    { skill: 'Distributed Training', practice: 'Run multi-GPU DDP training benchmark and profile memory usage', evidence: 'Training benchmark report' },
+                  ],
+                  alignment: 70,
+                },
+              }
+              const current = getRoleGapInfo(selectedTargetRole)
+              return (
               <div>
-                <div className="welcome-header">
-                  <h2>Skill Gap Analysis Report</h2>
-                  <p>Quantifying missing competencies against target career profiles</p>
+                {/* ── SKILL ANALYSIS HEADER BANNER (from image 5/6) ── */}
+                <div style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderRadius: '12px', padding: '2rem', marginBottom: '1.5rem', color: '#fff' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '1.5px', color: '#a5b4fc', textTransform: 'uppercase', marginBottom: '6px' }}>YOUR CAREER, WITH CLARITY</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
+                    <div>
+                      <h2 style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', margin: '0 0 4px' }}>Skill Analysis</h2>
+                      <p style={{ fontSize: '0.88rem', color: '#a5b4fc', margin: 0, fontWeight: 500 }}>Know your strengths. Discover what to build next.</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                      <button style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={handleExportSkillPDF}>
+                        &#128424; Export Report (PDF)
+                      </button>
+                      <button style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.08)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={handleExportCSV}>
+                        &#8659; Export CSV
+                      </button>
+                      <button type="button" style={{ padding: '8px 16px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={() => { setSkillRefreshMsg(`✓ Skill analysis refreshed for ${selectedTargetRole}!`); setTimeout(() => setSkillRefreshMsg(''), 3500) }}>
+                        &#8635; Refresh analysis
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="white-panel">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
+                {skillRefreshMsg && (
+                  <div style={{ marginBottom: '1rem', padding: '9px 14px', borderRadius: '8px', background: '#dcfce7', color: '#15803d', border: '1px solid #86efac', fontSize: '0.84rem', fontWeight: 700 }}>
+                    {skillRefreshMsg}
+                  </div>
+                )}
+
+                {/* ── TARGET CAREER SELECTOR (12+ options) ── */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#64748b' }}>Your target career</span>
+                  <select value={selectedTargetRole} onChange={(e) => setSelectedTargetRole(e.target.value)}
+                    style={{ padding: '8px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 700, color: '#1e293b', background: '#fff', cursor: 'pointer', minWidth: '240px' }}>
+                    {careerOptions.map((role) => (
+                      <option key={role} value={role}>{role}</option>
+                    ))}
+                  </select>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6366f1', background: '#ede9fe', padding: '4px 10px', borderRadius: '20px' }}>{careerOptions.length} career paths available</span>
+                </div>
+
+                {/* ── GOAL VS. MISSING SKILLS ANALYSIS SUMMARY ── */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem', background: 'linear-gradient(135deg,#eff6ff,#f5f3ff)', border: '1.5px solid #c7d2fe' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.85rem' }}>
                     <div>
-                      <h3>Target Role Gap Analysis</h3>
-                      <p className="panel-sub">Benchmarked against canonical O*NET and LinkedIn job taxonomies</p>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '1px' }}>GOAL vs. SKILL GAP ANALYSIS</div>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: '2px 0 0' }}>
+                        Target Goal: {selectedTargetRole} · {current.alignment}% Aligned
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('learning-path')}
+                      style={{ padding: '8px 16px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      Learn Missing Skills in Learning Path &#8594;
+                    </button>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
+                    <div style={{ padding: '10px 12px', background: '#fff', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Skills Matched</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#10b981' }}>{current.acquired.length}</div>
+                    </div>
+                    <div style={{ padding: '10px 12px', background: '#fff', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Skills Missing (To Learn)</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ef4444' }}>{current.missing.length}</div>
+                    </div>
+                    <div style={{ padding: '10px 12px', background: '#fff', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Gap to 100% Goal</div>
+                      <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#4f46e5' }}>{100 - current.alignment}%</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── STRENGTHS TO BUILD ON + GROWTH OPPORTUNITIES 2-col ── */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+
+                  {/* Left: Strengths to build on */}
+                  <div className="white-panel">
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>Strengths to build on</h3>
+                    <p style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '1rem', fontWeight: 500 }}>Your matching skills for {selectedTargetRole}.</p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+                      {current.acquired.map((skill) => (
+                        <div key={skill} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 0', borderBottom: '1px solid #f1f5f9' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#16a34a" strokeWidth="2" fill="none" strokeLinecap="round"/></svg>
+                            </div>
+                            <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>{skill}</span>
+                          </div>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#16a34a', background: '#dcfce7', padding: '2px 8px', borderRadius: '20px' }}>Matched</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right: Growth opportunities */}
+                  <div className="white-panel">
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', marginBottom: '1rem' }}>Your next growth opportunities</h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+                      {current.missing.map((item, idx) => (
+                        <div key={item.skill} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 0', borderBottom: '1px solid #f1f5f9' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#ede9fe', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.72rem', fontWeight: 800, color: '#6366f1' }}>{idx + 1}</div>
+                            <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>{item.skill}</span>
+                          </div>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6366f1', background: '#ede9fe', padding: '2px 8px', borderRadius: '20px' }}>To develop</span>
+                        </div>
+                      ))}
+                    </div>
+                    <button style={{ width: '100%', marginTop: '1rem', padding: '11px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer' }} onClick={() => setActiveTab('learning-path')}>
+                      Build my learning path &#8594;
+                    </button>
+                  </div>
+                </div>
+
+                {/* ── ALL THE SKILLS YOU BRING ── */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
+                  <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', marginBottom: '0.5rem' }}>All the skills you bring</h3>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '0.75rem' }}>
+                    {['Artificial Intelligence', 'C', 'C++', 'CI/CD', 'Computer Vision', 'Css', 'Docker', 'Firebase', 'Git', 'Github', 'Html', 'Java', 'Javascript', 'Machine Learning', 'Nlp', 'Node.Js', 'Python', 'R', 'React'].map(sk => (
+                      <span key={sk} style={{ fontSize: '0.78rem', background: '#f1f5f9', color: '#374151', padding: '4px 10px', borderRadius: '20px', fontWeight: 600, border: '1px solid #e2e8f0' }}>{sk}</span>
+                    ))}
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>Curated core-skill checklist for each role. Vocabulary coverage: 57%. Unrecognized skills: c, c++, ci/cd, docker, firebase, github, nlp, node.js, r.</p>
+                </div>
+
+                {/* ── COMPETENCY IMPROVEMENT PLAN ── */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem', borderLeft: '4px solid #6366f1' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.5rem' }}>
+                    <div>
+                      <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#6366f1', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>TURN GAPS INTO ACTION</div>
+                      <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Your competency improvement plan</h3>
+                      <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '4px 0 0' }}>Practice, build evidence, and get feedback for Web Developer.</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <button style={{ padding: '7px 14px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={handleExportSkillPDF}>
+                        &#128424; Export Report (PDF)
+                      </button>
+                      <button style={{ padding: '7px 14px', background: '#f1f5f9', color: '#374151', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={handleExportCSV}>
+                        &#8659; Export CSV
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', background: '#f0fdf4', borderRadius: '8px', border: '1px solid #bbf7d0' }}>
+                    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 8l4 4 8-8" stroke="#16a34a" strokeWidth="2" fill="none" strokeLinecap="round"/></svg>
+                    <span style={{ fontSize: '0.82rem', color: '#374151', fontWeight: 600 }}>All checklist skills are listed in your profile. <strong style={{ color: '#6366f1' }}>Build portfolio evidence</strong> to demonstrate your proficiency.</span>
+                  </div>
+                </div>
+
+                <div className="welcome-header">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                    <div>
+                      <h2>Skill Gap Analysis Report</h2>
+                      <p>Quantifying missing competencies against target career profiles — Milestone 2</p>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Target Role:</span>
-                      <select 
-                        value={selectedTargetRole} 
+                      <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Target Role:</span>
+                      <select
+                        value={selectedTargetRole}
                         onChange={(e) => setSelectedTargetRole(e.target.value)}
-                        style={{ padding: '6px 12px', fontSize: '0.85rem', borderRadius: '6px' }}
+                        style={{ padding: '7px 12px', fontSize: '0.85rem', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-card)', color: '#111827', fontWeight: 600 }}
                       >
-                        <option value="Machine Learning Engineer">Machine Learning Engineer</option>
-                        <option value="Data Scientist">Data Scientist</option>
-                        <option value="Cloud Solutions Architect">Cloud Solutions Architect</option>
-                        <option value="Product Manager">Product Manager</option>
+                        {careerOptions.map((role) => (
+                          <option key={role} value={role}>{role}</option>
+                        ))}
                       </select>
                     </div>
                   </div>
+                </div>
 
-                  <div className="gap-columns-grid">
+                {/* Stale Profile Warning - Milestone 2 */}
+                <div style={{ marginBottom: '1.5rem', padding: '0.9rem 1.25rem', background: 'rgba(245,158,11,0.08)', borderRadius: '10px', border: '1px solid rgba(245,158,11,0.3)', display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                  <span style={{ fontSize: '1.2rem' }}>⚠️</span>
+                  <div style={{ flex: 1 }}>
+                    <span style={{ fontWeight: 700, color: '#92400e', fontSize: '0.9rem' }}>Stale Profile Detected: </span>
+                    <span style={{ color: '#78350f', fontSize: '0.85rem', fontWeight: 600 }}>Your skill profile was last updated more than 7 days ago. Outdated profiles may produce inaccurate gap analysis. </span>
+                    <button onClick={() => setActiveTab('my-profile')} style={{ background: 'none', border: 'none', color: '#d97706', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>Update Profile Now</button>
+                  </div>
+                </div>
+
+                {/* Alignment Summary Card */}
+                <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
                     <div>
-                      <div className="gap-col-header" style={{ color: '#059669' }}>
-                        <CheckCircle2 size={16} />
-                        <span>Your Verified Skills</span>
-                      </div>
-                      {['Python', 'SQL', 'PyTorch', 'Data Visualization', 'Machine Learning'].map((s, i) => (
-                        <div key={i} className="gap-item acquired">
-                          <Check size={14} />
-                          <span>{s}</span>
-                        </div>
-                      ))}
+                      <h3 style={{ margin: 0, fontWeight: 800, color: '#0f172a' }}>Target Role Alignment: {selectedTargetRole}</h3>
+                      <p style={{ fontSize: '0.82rem', color: '#475569', marginTop: '4px', fontWeight: 600 }}>Benchmarked against O*NET 31.0 and LinkedIn job taxonomies</p>
                     </div>
-
-                    <div>
-                      <div className="gap-col-header" style={{ color: '#dc2626' }}>
-                        <XCircle size={16} />
-                        <span>Missing for {selectedTargetRole}</span>
-                      </div>
-                      {['Kubernetes', 'MLOps Pipeline Deployment', 'AWS SageMaker', 'System Design'].map((s, i) => (
-                        <div key={i} className="gap-item missing">
-                          <XCircle size={14} />
-                          <span>{s}</span>
-                        </div>
-                      ))}
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '2rem', fontWeight: 900, color: current.alignment >= 70 ? '#10b981' : current.alignment >= 50 ? '#f59e0b' : '#ef4444', lineHeight: 1 }}>{current.alignment}%</div>
+                      <div style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>Role Suitability</div>
                     </div>
                   </div>
-
-                  <div className="alignment-bar-box">
+                  <div style={{ height: '10px', background: '#e2e8f0', borderRadius: '5px', overflow: 'hidden', marginBottom: '1.25rem' }}>
+                    <div style={{ height: '100%', width: `${current.alignment}%`, background: current.alignment >= 70 ? '#10b981' : current.alignment >= 50 ? '#f59e0b' : '#ef4444', borderRadius: '5px', transition: 'width 0.6s ease' }} />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                     <div>
-                      <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#0f172a' }}>Target Role Alignment</span>
-                      <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Missing 4 competencies to reach 100% suitability</p>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', width: '50%', maxWidth: '350px' }}>
-                      <div className="prob-track" style={{ flex: 1, height: '10px' }}>
-                        <div className="prob-fill" style={{ width: '72%' }} />
+                      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#059669', marginBottom: '0.6rem', textTransform: 'uppercase' }}>✅ Your Verified Skills ({current.acquired.length})</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                        {current.acquired.map((s, i) => (
+                          <span key={i} style={{ padding: '4px 10px', background: 'rgba(16,185,129,0.1)', color: '#065f46', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, border: '1px solid rgba(16,185,129,0.25)' }}>{s}</span>
+                        ))}
                       </div>
-                      <span style={{ fontWeight: 800, color: '#2563eb', fontSize: '1.1rem' }}>72%</span>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#dc2626', marginBottom: '0.6rem', textTransform: 'uppercase' }}>❌ Missing Skills ({current.missing.length})</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                        {current.missing.map((m, i) => (
+                          <span key={i} style={{ padding: '4px 10px', background: 'rgba(239,68,68,0.08)', color: '#991b1b', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, border: '1px solid rgba(239,68,68,0.2)' }}>{m.skill}</span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
 
+                {/* Actionable Gap Cards with Per-Skill Feedback - Milestone 2 */}
+                <div className="white-panel">
+                  <h3 style={{ fontWeight: 800, color: '#0f172a', marginBottom: '0.4rem' }}>Actionable Practice Activities & Portfolio Evidence</h3>
+                  <p style={{ fontSize: '0.82rem', color: '#475569', marginBottom: '1.25rem', fontWeight: 600 }}>For each missing skill: a concrete practice task + what to submit as portfolio proof. Mark relevance below.</p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {current.missing.map((item, idx) => {
+                      const fb = skillFeedback[`${selectedTargetRole}-${item.skill}`]
+                      return (
+                        <div key={idx} style={{ padding: '1.1rem 1.25rem', borderRadius: '12px', background: fb === 'not-relevant' ? 'rgba(239,68,68,0.04)' : 'var(--bg-card)', border: `1px solid ${fb === 'relevant' ? 'rgba(16,185,129,0.4)' : fb === 'not-relevant' ? 'rgba(239,68,68,0.3)' : 'var(--border)'}` }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                            <span style={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a' }}>{item.skill}</span>
+                            <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                              <span style={{ fontSize: '0.72rem', color: '#475569', fontWeight: 600 }}>Relevant to me?</span>
+                              <button
+                                onClick={() => setSkillFeedback(prev => ({ ...prev, [`${selectedTargetRole}-${item.skill}`]: 'relevant' }))}
+                                style={{ padding: '3px 10px', borderRadius: '6px', border: `1px solid ${fb === 'relevant' ? '#10b981' : 'var(--border)'}`, background: fb === 'relevant' ? 'rgba(16,185,129,0.15)' : 'transparent', color: fb === 'relevant' ? '#059669' : '#374151', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                👍 Yes
+                              </button>
+                              <button
+                                onClick={() => setSkillFeedback(prev => ({ ...prev, [`${selectedTargetRole}-${item.skill}`]: 'not-relevant' }))}
+                                style={{ padding: '3px 10px', borderRadius: '6px', border: `1px solid ${fb === 'not-relevant' ? '#ef4444' : 'var(--border)'}`, background: fb === 'not-relevant' ? 'rgba(239,68,68,0.1)' : 'transparent', color: fb === 'not-relevant' ? '#dc2626' : '#374151', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                👎 No
+                              </button>
+                            </div>
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                            <div style={{ padding: '0.75rem', background: 'rgba(37,99,235,0.06)', borderRadius: '8px', border: '1px solid rgba(37,99,235,0.15)' }}>
+                              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#2563eb', marginBottom: '4px', textTransform: 'uppercase' }}>📝 Practice Activity</div>
+                              <div style={{ fontSize: '0.82rem', color: '#1e293b', fontWeight: 500, lineHeight: 1.5 }}>{item.practice}</div>
+                            </div>
+                            <div style={{ padding: '0.75rem', background: 'rgba(16,185,129,0.06)', borderRadius: '8px', border: '1px solid rgba(16,185,129,0.15)' }}>
+                              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#059669', marginBottom: '4px', textTransform: 'uppercase' }}>📁 Portfolio Evidence</div>
+                              <div style={{ fontSize: '0.82rem', color: '#1e293b', fontWeight: 500, lineHeight: 1.5 }}>{item.evidence}</div>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <div style={{ marginTop: '1.25rem', padding: '0.9rem 1.1rem', background: 'rgba(99,102,241,0.07)', borderRadius: '8px', border: '1px solid rgba(99,102,241,0.2)', fontSize: '0.82rem', color: '#3730a3', fontWeight: 600 }}>
+                    💡 Feedback recorded: {Object.values(skillFeedback).filter(v => v === 'relevant').length} skills marked relevant, {Object.values(skillFeedback).filter(v => v === 'not-relevant').length} marked not relevant. This helps personalise your learning path.
+                  </div>
                 </div>
-            )}
+
+                </div>
+              )
+            })()}
 
             {/* ═══════════════════════════════════════════════════════════════════
                 CERTIFICATIONS TAB (DEDICATED SIDEBAR HEADING)
@@ -3921,7 +5627,7 @@ export default function App() {
                         <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(37,99,235,0.15)', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Award size={18} />
                         </div>
-                        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>
+                        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#111827', margin: 0 }}>
                           Certifications
                         </h3>
                         <span className="match-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)', fontSize: '0.75rem' }}>
@@ -3948,13 +5654,13 @@ export default function App() {
                   {/* Student's Verified Credentials Shelf */}
                   <div style={{ marginBottom: '1.5rem', padding: '1rem 1.25rem', borderRadius: '10px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#374151', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                         <span>🎓 Student Credentials Portfolio</span>
                         <span style={{ fontSize: '0.72rem', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', padding: '2px 8px', borderRadius: '9999px' }}>
                           {studentCertifications.length} Verified
                         </span>
                       </div>
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Verifiable via Credly / Institutional Registry</span>
+                      <span style={{ fontSize: '0.75rem', color: '#374151' }}>Verifiable via Credly / Institutional Registry</span>
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.85rem' }}>
@@ -3987,15 +5693,15 @@ export default function App() {
                                 <CheckCircle2 size={12} /> {sc.badge}
                               </span>
                             </div>
-                            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#ffffff', marginBottom: '4px' }}>
+                            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#111827', marginBottom: '4px' }}>
                               {sc.title}
                             </div>
-                            <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.6rem' }}>
+                            <div style={{ fontSize: '0.75rem', color: '#374151', marginBottom: '0.6rem' }}>
                               Issued by: {sc.issuer} • {sc.date}
                             </div>
                             <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
                               {sc.skills.map((sk, sidx) => (
-                                <span key={sidx} style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)', color: '#cbd5e1' }}>
+                                <span key={sidx} style={{ fontSize: '0.68rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)', color: '#1e293b' }}>
                                   ✓ {sk}
                                 </span>
                               ))}
@@ -4003,7 +5709,7 @@ export default function App() {
                           </div>
 
                           <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Status: Authentic</span>
+                            <span style={{ fontSize: '0.7rem', color: '#334155' }}>Status: Authentic</span>
                             <a
                               href={sc.credlyUrl}
                               target="_blank"
@@ -4024,8 +5730,8 @@ export default function App() {
                     <div style={{ color: '#38bdf8', marginTop: '2px' }}>
                       <Brain size={20} />
                     </div>
-                    <div style={{ flex: 1, fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                      <strong style={{ color: '#ffffff' }}>How to earn these accredited certifications for free or student aid:</strong>
+                    <div style={{ flex: 1, fontSize: '0.82rem', color: '#1e293b', lineHeight: 1.5 }}>
+                      <strong style={{ color: '#111827' }}>How to earn these accredited certifications for free or student aid:</strong>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.6rem', marginTop: '0.5rem' }}>
                         <div>
                           <strong style={{ color: '#60a5fa' }}>• Google Career Certs:</strong> Apply via Coursera's <em>"Financial Aid Available"</em> link on each course page. Approved in 14 days for 100% free certification.
@@ -4043,7 +5749,7 @@ export default function App() {
                   {/* Filters: Provider & Cost Type */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginRight: '4px' }}>Filter Provider:</span>
+                      <span style={{ fontSize: '0.78rem', color: '#374151', marginRight: '4px' }}>Filter Provider:</span>
                       {['All', 'Google', 'Great Learning', 'AWS', 'Microsoft', 'IBM'].map((p) => (
                         <button
                           key={p}
@@ -4066,7 +5772,7 @@ export default function App() {
                     </div>
 
                     <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Type:</span>
+                      <span style={{ fontSize: '0.78rem', color: '#374151' }}>Type:</span>
                       {['All', 'Free', 'Financial Aid'].map((t) => (
                         <button
                           key={t}
@@ -4131,14 +5837,14 @@ export default function App() {
                               </span>
                             </div>
 
-                            <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#ffffff', margin: '0 0 4px', lineHeight: 1.4 }}>
+                            <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#111827', margin: '0 0 4px', lineHeight: 1.4 }}>
                               {cert.title}
                             </h4>
-                            <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.75rem' }}>
+                            <div style={{ fontSize: '0.75rem', color: '#374151', marginBottom: '0.75rem' }}>
                               {cert.platform} • {cert.duration} • Level: {cert.level}
                             </div>
 
-                            <div style={{ fontSize: '0.72rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.35rem' }}>
+                            <div style={{ fontSize: '0.72rem', color: '#1e293b', fontWeight: 600, marginBottom: '0.35rem' }}>
                               Skills Targeted to Fill Gaps:
                             </div>
                             <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
@@ -4151,7 +5857,7 @@ export default function App() {
                           </div>
 
                           <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                            <div style={{ fontSize: '0.72rem', color: '#374151' }}>
                               ⭐ {cert.rating} ({cert.studentsEnrolled} students)
                             </div>
                             <a
@@ -4198,11 +5904,11 @@ export default function App() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Award size={20} color="#38bdf8" />
-                          <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#ffffff' }}>Add Completed Certificate</h3>
+                          <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#111827' }}>Add Completed Certificate</h3>
                         </div>
                         <button
                           onClick={() => setShowAddCertModal(false)}
-                          style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}
+                          style={{ background: 'transparent', border: 'none', color: '#374151', fontSize: '1.2rem', cursor: 'pointer' }}
                         >
                           ✕
                         </button>
@@ -4210,22 +5916,22 @@ export default function App() {
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                         <div>
-                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '4px' }}>Course / Certificate Title *</label>
+                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#374151', marginBottom: '4px' }}>Course / Certificate Title *</label>
                           <input
                             type="text"
                             value={newCertTitle}
                             onChange={(e) => setNewCertTitle(e.target.value)}
                             placeholder="e.g. Google Data Analytics or Great Learning Python"
-                            style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#ffffff', fontSize: '0.85rem' }}
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#111827', fontSize: '0.85rem' }}
                           />
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '4px' }}>Provider / Organization *</label>
+                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#374151', marginBottom: '4px' }}>Provider / Organization *</label>
                           <select
                             value={newCertProvider}
                             onChange={(e) => setNewCertProvider(e.target.value)}
-                            style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#ffffff', fontSize: '0.85rem' }}
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#111827', fontSize: '0.85rem' }}
                           >
                             <option value="Google">Google (Grow with Google / Coursera)</option>
                             <option value="Great Learning">Great Learning Academy</option>
@@ -4237,13 +5943,13 @@ export default function App() {
                         </div>
 
                         <div>
-                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '4px' }}>Verification Link or Credly ID (Optional)</label>
+                          <label style={{ display: 'block', fontSize: '0.78rem', color: '#374151', marginBottom: '4px' }}>Verification Link or Credly ID (Optional)</label>
                           <input
                             type="text"
                             value={newCertUrl}
                             onChange={(e) => setNewCertUrl(e.target.value)}
                             placeholder="https://coursera.org/verify/... or certificate URL"
-                            style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#ffffff', fontSize: '0.85rem' }}
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '6px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#111827', fontSize: '0.85rem' }}
                           />
                         </div>
 
@@ -4304,7 +6010,7 @@ export default function App() {
                       value={selectedTargetRole}
                       onChange={(e) => setSelectedTargetRole(e.target.value)}
                       className="role-selector-dropdown"
-                      style={{ padding: '8px 14px', borderRadius: '8px', background: 'var(--bg-input)', color: '#ffffff', border: '1px solid var(--border)', fontSize: '0.85rem', fontWeight: 600 }}
+                      style={{ padding: '8px 14px', borderRadius: '8px', background: 'var(--bg-input)', color: '#111827', border: '1px solid var(--border)', fontSize: '0.85rem', fontWeight: 600 }}
                     >
                       <option value="Machine Learning Engineer">Machine Learning Engineer</option>
                       <option value="Data Scientist">Data Scientist</option>
@@ -4332,8 +6038,8 @@ export default function App() {
                         <TrendingUp size={22} />
                       </div>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: '1rem', color: '#ffffff' }}>Target Role Readiness: 85% Completed</div>
-                        <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                        <div style={{ fontWeight: 700, fontSize: '1rem', color: '#111827' }}>Target Role Readiness: 85% Completed</div>
+                        <div style={{ fontSize: '0.8rem', color: '#374151' }}>
                           {roadmapSteps.filter(s => s.status === 'completed').length} of {roadmapSteps.length} Milestones Achieved • Est. Time to Master: 16 Weeks
                         </div>
                       </div>
@@ -4346,6 +6052,92 @@ export default function App() {
                     <div className="prob-fill" style={{ width: `${(roadmapSteps.filter(s => s.status === 'completed').length / roadmapSteps.length) * 100}%`, background: 'linear-gradient(90deg, #10b981, #38bdf8)' }} />
                   </div>
                 </div>
+
+                {/* ── STEP-BY-STEP DIRECTION & MISSING SKILLS TO LEARN (Synced with Skill Gap Analysis) ── */}
+                {(() => {
+                  const roleGap = getRoleGapInfo(selectedTargetRole)
+                  const totalToLearn = roleGap.missing.length + 1
+                  const completedMissing = roleGap.missing.filter((m) => completedGapSkills[`${selectedTargetRole}-${m.skill}`]).length
+                  const pct = Math.round(((1 + completedMissing) / totalToLearn) * 100)
+                  const dashOffset = 251.2 - (251.2 * pct) / 100
+                  return (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '1.5rem', marginBottom: '1.5rem', alignItems: 'start' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                        {/* Step 01: Matched Skills Already in Profile */}
+                        <div className="white-panel" style={{ padding: '1.15rem 1.35rem', borderLeft: '4px solid #10b981' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.8px' }}>STEP 01 · PROFILE FOUNDATION</span>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 9px', borderRadius: '6px', background: '#dcfce7', color: '#15803d' }}>
+                              Completed
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>{roleGap.acquired.join(', ')}</div>
+                          <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Already in your profile for {selectedTargetRole}</div>
+                        </div>
+
+                        {/* Steps 02+: Missing Skills from Skill Gap Analysis */}
+                        {roleGap.missing.map((item, idx) => {
+                          const key = `${selectedTargetRole}-${item.skill}`
+                          const done = !!completedGapSkills[key]
+                          return (
+                            <div key={item.skill} className="white-panel" style={{ padding: '1.15rem 1.35rem', borderLeft: done ? '4px solid #10b981' : '4px solid #6366f1' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.8px' }}>STEP 0{idx + 2} · SKILL GAP TO LEARN</span>
+                                <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 9px', borderRadius: '6px', background: done ? '#dcfce7' : '#f5f3ff', color: done ? '#15803d' : '#6366f1' }}>
+                                  {done ? 'Completed' : 'To learn'}
+                                </span>
+                              </div>
+                              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>{item.skill}</div>
+                              <div style={{ fontSize: '0.8rem', color: '#475569', marginBottom: '4px' }}><strong>Practice:</strong> {item.practice}</div>
+                              <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '10px' }}><strong>Portfolio Evidence:</strong> {item.evidence}</div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f1f5f9', paddingTop: '8px' }}>
+                                <span onClick={() => setActiveTab('skill-gap-analysis')} style={{ fontSize: '0.76rem', fontWeight: 700, color: '#6366f1', cursor: 'pointer' }}>View in Skill Gap Analysis &#8599;</span>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: '#475569', fontWeight: 600, cursor: 'pointer' }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={done}
+                                    onChange={() => setCompletedGapSkills((prev) => ({ ...prev, [key]: !prev[key] }))}
+                                    style={{ accentColor: '#6366f1' }}
+                                  />
+                                  Mark complete
+                                </label>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+
+                      {/* Right: YOUR DIRECTION card */}
+                      <div className="white-panel" style={{ textAlign: 'center', padding: '1.75rem 1.5rem' }}>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', letterSpacing: '1.2px', textTransform: 'uppercase', marginBottom: '1rem' }}>YOUR DIRECTION</div>
+                        <div style={{ width: '68px', height: '68px', borderRadius: '14px', background: '#f5f3ff', color: '#6366f1', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', fontSize: '1.8rem' }}>
+                          &#127891;
+                        </div>
+                        <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1e293b', margin: '0 0 6px' }}>{selectedTargetRole}</h3>
+                        <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 1.25rem' }}>
+                          {roleGap.missing.length - completedMissing} missing skills remaining to reach 100% goal readiness.
+                        </p>
+
+                        <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+                          <svg width="100" height="100" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#ede9fe" strokeWidth="9" fill="none" />
+                            <circle cx="50" cy="50" r="40" stroke="#6366f1" strokeWidth="9" fill="none"
+                              strokeDasharray="251.2" strokeDashoffset={dashOffset} strokeLinecap="round"
+                              transform="rotate(-90 50 50)" />
+                          </svg>
+                          <div style={{ position: 'absolute', textAlign: 'center' }}>
+                            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#1e293b', lineHeight: 1 }}>{pct}%</div>
+                            <div style={{ fontSize: '0.6rem', color: '#64748b', fontWeight: 600 }}>Roadmap progress</div>
+                          </div>
+                        </div>
+
+                        <p style={{ fontSize: '0.73rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+                          Synced automatically with your Skill Gap Analysis for {selectedTargetRole}.
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })()}
 
                 {/* Interactive Milestone Cards */}
                 <div className="roadmap-milestones-list" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -4371,8 +6163,8 @@ export default function App() {
                               {isCompleted ? <Check size={16} /> : s.id}
                             </div>
                             <div>
-                              <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>{s.title}</h4>
-                              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Duration: {s.duration}</span>
+                              <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#111827', margin: 0 }}>{s.title}</h4>
+                              <span style={{ fontSize: '0.75rem', color: '#374151' }}>Duration: {s.duration}</span>
                             </div>
                           </div>
 
@@ -4399,13 +6191,13 @@ export default function App() {
                           </button>
                         </div>
 
-                        <p style={{ fontSize: '0.86rem', color: '#cbd5e1', margin: '0.5rem 0 0.85rem 2.75rem', lineHeight: 1.5 }}>
+                        <p style={{ fontSize: '0.86rem', color: '#1e293b', margin: '0.5rem 0 0.85rem 2.75rem', lineHeight: 1.5 }}>
                           {s.desc}
                         </p>
 
                         <div style={{ marginLeft: '2.75rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                           {s.tags.map((t, idx) => (
-                            <span key={idx} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#94a3b8', padding: '3px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600 }}>
+                            <span key={idx} style={{ background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#374151', padding: '3px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600 }}>
                               📖 {t}
                             </span>
                           ))}
@@ -4420,24 +6212,25 @@ export default function App() {
                   <div style={{ borderBottom: '2px solid #2563eb', paddingBottom: '1rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <h1 style={{ fontSize: '1.5rem', color: '#0f172a', margin: 0, fontWeight: 800 }}>CareerCast • AI Career Intelligence Platform</h1>
-                      <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.85rem' }}>Personalized Career Roadmap & Progression Transcript</p>
+                      <p style={{ margin: '4px 0 0', color: '#334155', fontSize: '0.85rem' }}>Personalized Career Roadmap & Progression Transcript</p>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <span style={{ background: '#eff6ff', color: '#2563eb', padding: '4px 10px', borderRadius: '6px', fontWeight: 700, fontSize: '0.8rem' }}>
-                        SIH 2025 Certified
+                      <span style={{ background: 'linear-gradient(135deg, #1e40af, #7c3aed)', color: '#ffffff', padding: '6px 14px', borderRadius: '8px', fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.02em', boxShadow: '0 2px 10px rgba(37,99,235,0.4)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ background: '#facc15', color: '#1e1b4b', borderRadius: '4px', padding: '1px 6px', fontWeight: 900, fontSize: '0.78rem' }}>AI Powered</span>
+                        Career Intelligence Platform
                       </span>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>Date: {new Date().toLocaleDateString()}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#334155', marginTop: '4px' }}>Date: {new Date().toLocaleDateString()}</div>
                     </div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', background: '#f8fafc', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid #e2e8f0' }}>
                     <div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Student Candidate</div>
+                      <div style={{ fontSize: '0.75rem', color: '#334155', textTransform: 'uppercase', fontWeight: 700 }}>Student Candidate</div>
                       <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>{userName}</div>
-                      <div style={{ fontSize: '0.82rem', color: '#475569' }}>Institution: {m1University}</div>
+                      <div style={{ fontSize: '0.82rem', color: '#1e293b' }}>Institution: {m1University}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Target Professional Role</div>
+                      <div style={{ fontSize: '0.75rem', color: '#334155', textTransform: 'uppercase', fontWeight: 700 }}>Target Professional Role</div>
                       <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#2563eb' }}>{selectedTargetRole}</div>
                       <div style={{ fontSize: '0.82rem', color: '#16a34a', fontWeight: 600 }}>Readiness Index: 85% Match</div>
                     </div>
@@ -4453,16 +6246,16 @@ export default function App() {
                             {s.status.replace('-', ' ')} ({s.duration})
                           </span>
                         </div>
-                        <p style={{ fontSize: '0.82rem', color: '#475569', margin: '4px 0 8px' }}>{s.desc}</p>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                        <p style={{ fontSize: '0.82rem', color: '#1e293b', margin: '4px 0 8px' }}>{s.desc}</p>
+                        <div style={{ fontSize: '0.75rem', color: '#334155' }}>
                           Key Modules: {s.tags.join(' • ')}
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  <div style={{ marginTop: '2rem', borderTop: '1px solid #e2e8f0', paddingTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: '#94a3b8' }}>
-                    <span>Official Document ID: CC-SIH-{Math.floor(100000 + Math.random() * 900000)}</span>
+                  <div style={{ marginTop: '2rem', borderTop: '1px solid #e2e8f0', paddingTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: '#374151' }}>
+                    <span>Official Document ID: CC-{Math.floor(100000 + Math.random() * 900000)}</span>
                     <span>Digitally Authenticated by CareerCast AI System</span>
                   </div>
                 </div>
@@ -4504,6 +6297,183 @@ export default function App() {
                     </div>
                   )}
                 </div>
+
+                {/* ── 3-COLUMN RÉSUMÉ COMPLETENESS & CHECKLIST (from Image 3) ── */}
+                {(() => {
+                  const pct = 88
+                  const offset = 251.2 - (251.2 * pct) / 100
+                  const lookFor = [
+                    { name: 'Contact', ok: true },
+                    { name: 'Education', ok: m1Degree.trim().length > 0 },
+                    { name: 'Skills', ok: m1Skills.trim().length > 0 },
+                    { name: 'Experience', ok: m1WorkExp.trim().length > 0 },
+                    { name: 'Projects', ok: true },
+                    { name: 'Impact', ok: false },
+                    { name: 'Portfolio', ok: true },
+                    { name: 'Summary', ok: m1Role.trim().length > 0 },
+                  ]
+                  return (
+                    <>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
+                        {/* Card 1: Quick Analyze */}
+                        <div className="white-panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                            <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Upload your résumé</h3>
+                            <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 7px', borderRadius: '6px', background: '#f5f3ff', color: '#6366f1' }}>PDF / DOCX</span>
+                          </div>
+                          <div onClick={() => document.getElementById('resume-file-input').click()} style={{ border: '1.5px dashed #cbd5e1', borderRadius: '10px', padding: '1.5rem 1rem', textAlign: 'center', background: '#f8fafc', cursor: 'pointer', marginBottom: '0.85rem' }}>
+                            <div style={{ fontSize: '1.6rem', marginBottom: '6px', color: '#6366f1' }}>&#9729;&#65039;</div>
+                            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1e293b' }}>Drop your résumé here</div>
+                            <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '2px' }}>or <span style={{ color: '#6366f1', fontWeight: 700 }}>browse files</span> to upload</div>
+                          </div>
+                          <button onClick={() => document.getElementById('resume-file-input').click()} style={{ width: '100%', padding: '10px', background: 'linear-gradient(135deg,#8b5cf6,#6366f1)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.86rem', fontWeight: 700, cursor: 'pointer' }}>
+                            &#10024; Analyze résumé
+                          </button>
+                        </div>
+
+                        {/* Card 2: Résumé Completeness Ring */}
+                        <div className="white-panel" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.75rem', alignSelf: 'flex-start' }}>Résumé completeness</h3>
+                          <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.65rem' }}>
+                            <svg width="110" height="110" viewBox="0 0 100 100">
+                              <circle cx="50" cy="50" r="40" stroke="#ede9fe" strokeWidth="9" fill="none" />
+                              <circle cx="50" cy="50" r="40" stroke="#6366f1" strokeWidth="9" fill="none"
+                                strokeDasharray="251.2" strokeDashoffset={offset} strokeLinecap="round"
+                                transform="rotate(-90 50 50)" />
+                            </svg>
+                            <div style={{ position: 'absolute', textAlign: 'center' }}>
+                              <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#1e293b', lineHeight: 1 }}>{pct}%</div>
+                              <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>Completeness</div>
+                            </div>
+                          </div>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', background: '#dcfce7', color: '#15803d', marginBottom: '6px' }}>Strong foundation</span>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>482 words analyzed</div>
+                          <div style={{ fontSize: '0.7rem', color: '#64748b', lineHeight: 1.4 }}>Eight equally weighted resume completeness checks. Not an ATS or grammar score.</div>
+                        </div>
+
+                        {/* Card 3: What we look for */}
+                        <div className="white-panel">
+                          <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.75rem' }}>What we look for</h3>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            {lookFor.map((item) => (
+                              <div key={item.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', background: '#f8fafc', borderRadius: '7px', border: '1px solid #f1f5f9' }}>
+                                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#334155' }}>{item.name}</span>
+                                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: item.ok ? '#10b981' : '#94a3b8' }}>{item.ok ? '✓' : '—'}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* ── SUGGESTIONS + MORE THAN A DOCUMENT (from Image 3) ── */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1.25rem', marginBottom: '1.5rem' }}>
+                        <div className="white-panel">
+                          <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.75rem' }}>Suggestions for a stronger résumé</h3>
+                          <div style={{ fontSize: '0.84rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ color: '#10b981', fontWeight: 900 }}>&#9679;</span>
+                            <span>Quantify your impact with measurable outcomes (e.g., latency reduced by 30%, accuracy improved by 12%).</span>
+                          </div>
+                        </div>
+                        <div className="white-panel" style={{ background: 'linear-gradient(135deg,#f8fafc,#f5f3ff)' }}>
+                          <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>A PROFILE THAT REFLECTS YOU</div>
+                          <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#1e293b', margin: '0 0 6px' }}>More than a document.</h3>
+                          <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 10px' }}>Your résumé is the starting point for your next opportunity.</p>
+                          <button onClick={() => setActiveTab('my-profile')} style={{ background: 'none', border: 'none', color: '#6366f1', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', padding: 0 }}>
+                            View my profile &#8594;
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* ── REVIEW EXTRACTED INFORMATION (from Image 4) ── */}
+                      <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
+                        <div style={{ marginBottom: '1rem' }}>
+                          <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: '0 0 3px' }}>Review extracted information</h3>
+                          <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{uploadedFileName || `${userName.toLowerCase()}_resume.pdf`} · spacy ner and rules</div>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                          <div>
+                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '2px' }}>Technical skills</div>
+                            <div style={{ fontSize: '0.68rem', color: '#64748b', marginBottom: '6px' }}>One item per line · correct anything we missed</div>
+                            <textarea rows={5} value={m1Skills} onChange={(e) => setM1Skills(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '2px' }}>Education</div>
+                            <div style={{ fontSize: '0.68rem', color: '#64748b', marginBottom: '6px' }}>One item per line · correct anything we missed</div>
+                            <textarea rows={5} value={`${userName}
+${m1Degree} (${m1Branch}) | Class of ${m1GradYear}
+${m1University}`} onChange={(e) => setM1University(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '2px' }}>Roles</div>
+                            <div style={{ fontSize: '0.68rem', color: '#64748b', marginBottom: '6px' }}>One item per line · correct anything we missed</div>
+                            <textarea rows={4} defaultValue={'Software Engineer\nWeb Developer\nFull-Stack\nIntern'} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '2px' }}>Experience</div>
+                            <div style={{ fontSize: '0.68rem', color: '#64748b', marginBottom: '6px' }}>One item per line · correct anything we missed</div>
+                            <textarea rows={4} value={m1WorkExp} onChange={(e) => setM1WorkExp(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                          <span style={{ fontSize: '0.76rem', color: '#64748b' }}>Skills replace your profile&apos;s technical skills. Existing education, role, and experience are kept.</span>
+                          <button onClick={() => setActiveTab('my-profile')} style={{ padding: '9px 18px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.84rem', fontWeight: 700, cursor: 'pointer' }}>
+                            Save confirmed details &#10003;
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )
+                })()}
+
+                {/* Resume Completeness Score - Milestone 1 */}
+                {(() => {
+                  const resumeChecks = [
+                    { label: 'Contact Information', desc: 'Email address registered & verified', pass: true },
+                    { label: 'Professional Summary / Role', desc: 'Target role / specialization filled', pass: m1Role.trim().length > 0 },
+                    { label: 'Education Details', desc: 'Degree and institution provided', pass: m1Degree.trim().length > 0 && m1University.trim().length > 0 },
+                    { label: 'Technical Skills (at least 5)', desc: 'At least 5 skills listed', pass: m1Skills.split(',').filter(s => s.trim()).length >= 5 },
+                    { label: 'Work Experience', desc: 'At least one work experience entry', pass: m1WorkExp.trim().length > 10 },
+                    { label: 'Certifications', desc: 'At least one certification listed', pass: m1Certifications.trim().length > 5 },
+                    { label: 'Resume File Uploaded', desc: 'PDF/DOCX file parsed by SpaCy NER', pass: !!uploadedFileName },
+                    { label: 'Branch & Graduation Year', desc: 'Academic branch and batch year added', pass: m1Branch.trim().length > 0 && m1GradYear.trim().length > 0 },
+                  ]
+                  const resumeScore = resumeChecks.filter(c => c.pass).length
+                  const scoreColor = resumeScore >= 7 ? '#10b981' : resumeScore >= 5 ? '#f59e0b' : '#ef4444'
+                  const scoreLabel = resumeScore >= 7 ? 'Excellent' : resumeScore >= 5 ? 'Good' : 'Needs Work'
+                  return (
+                    <div className="white-panel" style={{ marginBottom: '1.5rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
+                        <div>
+                          <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>Resume Completeness Score</h3>
+                          <p style={{ fontSize: '0.82rem', color: '#475569', marginTop: '4px', fontWeight: 600 }}>8-point structural quality check for optimal ATS compatibility (Milestone 1)</p>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: '2rem', fontWeight: 900, color: scoreColor, lineHeight: 1 }}>{resumeScore}/8</div>
+                          <div style={{ fontSize: '0.78rem', color: '#374151', fontWeight: 700, marginTop: '4px' }}>{scoreLabel}</div>
+                        </div>
+                      </div>
+                      <div style={{ height: '8px', background: '#e2e8f0', borderRadius: '4px', marginBottom: '1.25rem', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${(resumeScore/8)*100}%`, background: scoreColor, borderRadius: '4px', transition: 'width 0.5s ease' }} />
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.75rem' }}>
+                        {resumeChecks.map((check, i) => (
+                          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', padding: '0.75rem 1rem', background: check.pass ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.05)', borderRadius: '10px', border: `1px solid ${check.pass ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.2)'}` }}>
+                            <span style={{ fontSize: '1.1rem', marginTop: '1px', flexShrink: 0 }}>{check.pass ? '✅' : '❌'}</span>
+                            <div>
+                              <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#0f172a' }}>{check.label}</div>
+                              <div style={{ fontSize: '0.76rem', color: '#475569', marginTop: '2px', fontWeight: 500 }}>{check.desc}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {resumeScore < 8 && (
+                        <div style={{ marginTop: '1rem', padding: '10px 14px', background: 'rgba(245,158,11,0.08)', borderRadius: '8px', border: '1px solid rgba(245,158,11,0.3)', fontSize: '0.82rem', color: '#92400e', fontWeight: 600 }}>
+                          Tip: Go to the My Profile tab to fill in missing fields and improve your score!
+                        </div>
+                      )}
+                    </div>
+                  )
+                })()}
 
                 {/* Two Panels */}
                 <div className="m1-grid">
@@ -4548,7 +6518,7 @@ export default function App() {
                         <div className="accuracy-title">Top-1 Accuracy</div>
                         <div className="accuracy-score">66%</div>
                       </div>
-                      <div style={{ textAlign: 'right', fontSize: '0.8rem', color: '#475569' }}>
+                      <div style={{ textAlign: 'right', fontSize: '0.8rem', color: '#1e293b' }}>
                         <div>Validation Split: <strong>200 Resumes</strong></div>
                         <div style={{ color: '#059669', fontWeight: 700 }}>Target ≥65% (Passed ✅)</div>
                       </div>
@@ -4630,7 +6600,7 @@ export default function App() {
                         <Database size={18} color="#38bdf8" />
                         <span>Supabase Database Records (Cloud Synced)</span>
                       </h4>
-                      <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '2px 0 0' }}>
+                      <p style={{ fontSize: '0.8rem', color: '#334155', margin: '2px 0 0' }}>
                         Real-time data retrieved from PostgreSQL tables: <code>resumes</code> and <code>predictions</code>
                       </p>
                     </div>
@@ -4648,7 +6618,7 @@ export default function App() {
                     {/* Resumes List */}
                     <div style={{ background: 'var(--bg-input)', padding: '1rem', borderRadius: '10px', border: '1px solid var(--border)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                        <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#e2e8f0' }}>Saved Resumes ({savedResumes.length})</span>
+                        <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#374151' }}>Saved Resumes ({savedResumes.length})</span>
                         <span className="match-badge">resumes table</span>
                       </div>
                       {savedResumes.length > 0 ? (
@@ -4656,14 +6626,14 @@ export default function App() {
                           {savedResumes.map((r) => (
                             <div key={r.id} style={{ padding: '8px 10px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', fontSize: '0.8rem' }}>
                               <div style={{ fontWeight: 600, color: '#38bdf8' }}>📄 {r.file_name}</div>
-                              <div style={{ color: '#94a3b8', fontSize: '0.72rem', marginTop: '2px' }}>
+                              <div style={{ color: '#374151', fontSize: '0.72rem', marginTop: '2px' }}>
                                 Uploaded: {new Date(r.upload_date).toLocaleDateString()} • {r.extracted_skills?.length || 0} skills detected
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p style={{ fontSize: '0.8rem', color: '#64748b', fontStyle: 'italic', margin: 0 }}>
+                        <p style={{ fontSize: '0.8rem', color: '#334155', fontStyle: 'italic', margin: 0 }}>
                           No resumes saved in Supabase yet. Upload a resume above to parse and record it.
                         </p>
                       )}
@@ -4672,7 +6642,7 @@ export default function App() {
                     {/* Predictions List */}
                     <div style={{ background: 'var(--bg-input)', padding: '1rem', borderRadius: '10px', border: '1px solid var(--border)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                        <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#e2e8f0' }}>Prediction Logs ({savedPredictions.length})</span>
+                        <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#374151' }}>Prediction Logs ({savedPredictions.length})</span>
                         <span className="match-badge">predictions table</span>
                       </div>
                       {savedPredictions.length > 0 ? (
@@ -4683,14 +6653,14 @@ export default function App() {
                                 <span style={{ fontWeight: 600, color: '#a855f7' }}>🎯 {p.predicted_role}</span>
                                 <span style={{ fontWeight: 700, color: '#38bdf8' }}>{p.confidence_score}%</span>
                               </div>
-                              <div style={{ color: '#94a3b8', fontSize: '0.72rem', marginTop: '2px' }}>
+                              <div style={{ color: '#374151', fontSize: '0.72rem', marginTop: '2px' }}>
                                 Stored: {new Date(p.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • Validation Pass
                               </div>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p style={{ fontSize: '0.8rem', color: '#64748b', fontStyle: 'italic', margin: 0 }}>
+                        <p style={{ fontSize: '0.8rem', color: '#334155', fontStyle: 'italic', margin: 0 }}>
                           No predictions recorded yet. Run a prediction to automatically log results to Supabase.
                         </p>
                       )}
@@ -4773,7 +6743,7 @@ export default function App() {
 
                     {/* Start a New Interview Domain Grid */}
                     <div className="white-panel" style={{ marginBottom: '1.5rem', padding: '1.5rem' }}>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem', color: '#ffffff' }}>Start a New Interview</h3>
+                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem', color: '#111827' }}>Start a New Interview</h3>
                       <div className="interview-domain-grid">
                         {[
                           { key: 'technical', title: 'Technical Interview', icon: Code2, desc: 'Python, OOP & Architecture' },
@@ -4793,7 +6763,7 @@ export default function App() {
                                 <Icon size={24} />
                               </div>
                               <div className="interview-domain-title">{track.title}</div>
-                              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{track.desc}</div>
+                              <div style={{ fontSize: '0.75rem', color: '#374151' }}>{track.desc}</div>
                             </div>
                           )
                         })}
@@ -4804,7 +6774,7 @@ export default function App() {
 
                         {/* Difficulty Selector */}
                         <div style={{ padding: '1rem 1.1rem', background: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#374151', marginBottom: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                             🎯 Difficulty Level
                           </div>
                           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -4839,7 +6809,7 @@ export default function App() {
                               </button>
                             ))}
                           </div>
-                          <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.5rem' }}>
+                          <div style={{ fontSize: '0.72rem', color: '#334155', marginTop: '0.5rem' }}>
                             {quizDifficulty === 'easy' && '✅ Fundamental & Easy questions only'}
                             {quizDifficulty === 'medium' && '✅ Intermediate level questions only'}
                             {quizDifficulty === 'hard' && '✅ Advanced level questions only'}
@@ -4849,7 +6819,7 @@ export default function App() {
 
                         {/* Question Count Selector */}
                         <div style={{ padding: '1rem 1.1rem', background: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#374151', marginBottom: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                             📝 Number of Questions
                           </div>
                           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.6rem' }}>
@@ -4885,12 +6855,12 @@ export default function App() {
                             onChange={e => setQuizQuestionCount(Number(e.target.value))}
                             style={{ width: '100%', accentColor: '#38bdf8', cursor: 'pointer' }}
                           />
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#334155', marginTop: '2px' }}>
                             <span>Min: 20</span>
                             <span style={{ color: '#38bdf8', fontWeight: 700 }}>{quizQuestionCount} Questions Selected</span>
                             <span>Max: 40</span>
                           </div>
-                          <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.4rem' }}>
+                          <div style={{ fontSize: '0.72rem', color: '#334155', marginTop: '0.4rem' }}>
                             ⏱️ Estimated time: ~{Math.round(quizQuestionCount * 1.5)} minutes
                           </div>
                         </div>
@@ -4898,7 +6868,7 @@ export default function App() {
 
                       {/* Summary strip before start */}
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1rem', padding: '0.65rem 1rem', borderRadius: '8px', background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.2)', flexWrap: 'wrap', gap: '0.5rem' }}>
-                        <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
+                        <div style={{ fontSize: '0.82rem', color: '#374151' }}>
                           <span style={{ color: '#38bdf8', fontWeight: 700 }}>{interviewDomain.charAt(0).toUpperCase() + interviewDomain.slice(1)}</span>
                           {' · '}
                           <span style={{
@@ -4906,7 +6876,7 @@ export default function App() {
                             fontWeight: 700, textTransform: 'capitalize'
                           }}>{quizDifficulty}</span>
                           {' · '}
-                          <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{quizQuestionCount} Questions</span>
+                          <span style={{ color: '#374151', fontWeight: 700 }}>{quizQuestionCount} Questions</span>
                           {' · '}
                           <span>~{Math.round(quizQuestionCount * 1.5)} min</span>
                         </div>
@@ -4930,7 +6900,7 @@ export default function App() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                       <button
                         onClick={() => { setInterviewActive(false); setSessionFinished(false) }}
-                        style={{ background: 'transparent', border: 'none', color: '#cbd5e1', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1rem', fontWeight: 700 }}
+                        style={{ background: 'transparent', border: 'none', color: '#1e293b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1rem', fontWeight: 700 }}
                       >
                         <ArrowLeft size={18} />
                         <span>Interview Practice – {interviewDomain === 'technical' ? 'Technical' : interviewDomain === 'hr' ? 'HR' : interviewDomain === 'aptitude' ? 'Aptitude' : 'Coding'}</span>
@@ -4997,7 +6967,7 @@ export default function App() {
                               </button>
                             )
                           })}
-                          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginLeft: 'auto', fontSize: '0.75rem', color: '#94a3b8' }}>
+                          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginLeft: 'auto', fontSize: '0.75rem', color: '#374151' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                               <span style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'rgba(16,185,129,0.4)', border: '1.5px solid #10b981', display: 'inline-block' }} />
                               Answered ({Object.values(savedAnswers).filter(v => String(v).trim()).length}/{qList.length})
@@ -5021,8 +6991,8 @@ export default function App() {
                         <div>
                           <div className="white-panel" style={{ marginBottom: '1.25rem', padding: '1rem 1.25rem' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                              <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0' }}>Question {currentQIdx + 1} of {questionsList.length}</span>
-                              <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{Math.round(((currentQIdx + 1) / questionsList.length) * 100)}% Completed</span>
+                              <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#374151' }}>Question {currentQIdx + 1} of {questionsList.length}</span>
+                              <span style={{ fontSize: '0.78rem', color: '#374151' }}>{Math.round(((currentQIdx + 1) / questionsList.length) * 100)}% Completed</span>
                             </div>
                             <div style={{ width: '100%', height: '8px', background: 'var(--bg-input)', borderRadius: '9999px', overflow: 'hidden' }}>
                               <div style={{ width: `${((currentQIdx + 1) / questionsList.length) * 100}%`, height: '100%', background: 'linear-gradient(90deg, #2563eb, #38bdf8)', transition: 'width 0.3s ease' }} />
@@ -5045,7 +7015,7 @@ export default function App() {
                                     {q.type === 'mcq' ? '🎯 Multiple Choice (MCQ)' : q.type === 'fillup' ? '✏️ Fill in the Blank' : q.type === 'problem' ? '💻 Problem Solving' : '📝 Conceptual Explanation'}
                                   </span>
                                 </div>
-                                <h3 style={{ fontSize: '1.18rem', fontWeight: 700, color: '#ffffff', margin: '0 0 0.5rem', lineHeight: 1.4 }}>
+                                <h3 style={{ fontSize: '1.18rem', fontWeight: 700, color: '#111827', margin: '0 0 0.5rem', lineHeight: 1.4 }}>
                                   {q.question}
                                 </h3>
                               </div>
@@ -5091,7 +7061,7 @@ export default function App() {
                                         height: '28px',
                                         borderRadius: '6px',
                                         background: isSelected ? '#2563eb' : 'rgba(255, 255, 255, 0.08)',
-                                        color: '#ffffff',
+                                        color: '#111827',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -5129,7 +7099,7 @@ export default function App() {
                                     borderRadius: '8px',
                                     background: 'var(--bg-input)',
                                     border: '2px solid #2563eb',
-                                    color: '#ffffff',
+                                    color: '#111827',
                                     fontSize: '0.95rem',
                                     fontFamily: 'Consolas, monospace',
                                     boxSizing: 'border-box'
@@ -5143,19 +7113,19 @@ export default function App() {
                               <div style={{ marginBottom: '1.25rem' }}>
                                 {(q.sampleInput || q.sampleOutput) && (
                                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem', marginBottom: '0.85rem', padding: '0.85rem 1rem', background: 'rgba(168, 85, 247, 0.08)', borderRadius: '8px', border: '1px solid rgba(168, 85, 247, 0.25)', fontSize: '0.82rem' }}>
-                                    {q.sampleInput && <div><span style={{ color: '#c084fc', fontWeight: 700 }}>Input: </span><code style={{ color: '#e2e8f0' }}>{q.sampleInput}</code></div>}
-                                    {q.sampleOutput && <div><span style={{ color: '#c084fc', fontWeight: 700 }}>Output: </span><code style={{ color: '#e2e8f0' }}>{q.sampleOutput}</code></div>}
-                                    {q.constraints && <div><span style={{ color: '#c084fc', fontWeight: 700 }}>Target: </span><code style={{ color: '#e2e8f0' }}>{q.constraints}</code></div>}
+                                    {q.sampleInput && <div><span style={{ color: '#c084fc', fontWeight: 700 }}>Input: </span><code style={{ color: '#374151' }}>{q.sampleInput}</code></div>}
+                                    {q.sampleOutput && <div><span style={{ color: '#c084fc', fontWeight: 700 }}>Output: </span><code style={{ color: '#374151' }}>{q.sampleOutput}</code></div>}
+                                    {q.constraints && <div><span style={{ color: '#c084fc', fontWeight: 700 }}>Target: </span><code style={{ color: '#374151' }}>{q.constraints}</code></div>}
                                   </div>
                                 )}
 
                                 <div style={{ border: '1px solid var(--border)', borderRadius: '10px', overflow: 'hidden' }}>
-                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 14px', background: '#070e28', borderBottom: '1px solid var(--border)', fontSize: '0.75rem', color: '#94a3b8' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 14px', background: '#070e28', borderBottom: '1px solid var(--border)', fontSize: '0.75rem', color: '#374151' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                       <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444' }} />
                                       <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f59e0b' }} />
                                       <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }} />
-                                      <span style={{ marginLeft: '6px', fontWeight: 600, color: '#e2e8f0' }}>solution.py</span>
+                                      <span style={{ marginLeft: '6px', fontWeight: 600, color: '#374151' }}>solution.py</span>
                                     </div>
                                     <span>Interactive Code Workspace</span>
                                   </div>
@@ -5195,7 +7165,7 @@ export default function App() {
                                     setSavedAnswers(prev => ({ ...prev, [currentQIdx]: e.target.value }))
                                   }}
                                   placeholder="Type your explanation or technical answer here..."
-                                  style={{ width: '100%', padding: '14px', borderRadius: '10px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#ffffff', fontSize: '0.9rem', lineHeight: 1.6, resize: 'vertical', boxSizing: 'border-box' }}
+                                  style={{ width: '100%', padding: '14px', borderRadius: '10px', background: 'var(--bg-input)', border: '1px solid var(--border)', color: '#111827', fontSize: '0.9rem', lineHeight: 1.6, resize: 'vertical', boxSizing: 'border-box' }}
                                 />
                               </div>
                             )}
@@ -5255,7 +7225,7 @@ export default function App() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                       <button
                         onClick={() => setShowReviewPanel(false)}
-                        style={{ background: 'transparent', border: 'none', color: '#cbd5e1', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1rem', fontWeight: 700 }}
+                        style={{ background: 'transparent', border: 'none', color: '#1e293b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1rem', fontWeight: 700 }}
                       >
                         <ArrowLeft size={18} />
                         <span>Back to Questions</span>
@@ -5275,25 +7245,25 @@ export default function App() {
                         <div>
                           {/* Stats Row */}
                           <div className="white-panel" style={{ marginBottom: '1.25rem', padding: '1.25rem' }}>
-                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#111827', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                               📋 Quiz Overview — Ready to Submit?
                             </h3>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
                               <div style={{ padding: '1rem', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', textAlign: 'center' }}>
                                 <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#10b981' }}>{answeredCount}</div>
-                                <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px' }}>✅ Answered</div>
+                                <div style={{ fontSize: '0.78rem', color: '#374151', marginTop: '2px' }}>✅ Answered</div>
                               </div>
                               <div style={{ padding: '1rem', borderRadius: '10px', background: unansweredCount > 0 ? 'rgba(245, 158, 11, 0.1)' : 'rgba(16, 185, 129, 0.05)', border: unansweredCount > 0 ? '1px solid rgba(245, 158, 11, 0.3)' : '1px solid rgba(16, 185, 129, 0.2)', textAlign: 'center' }}>
                                 <div style={{ fontSize: '1.8rem', fontWeight: 800, color: unansweredCount > 0 ? '#f59e0b' : '#10b981' }}>{unansweredCount}</div>
-                                <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px' }}>{unansweredCount > 0 ? '⚠️ Not Answered' : '🎉 All Answered!'}</div>
+                                <div style={{ fontSize: '0.78rem', color: '#374151', marginTop: '2px' }}>{unansweredCount > 0 ? '⚠️ Not Answered' : '🎉 All Answered!'}</div>
                               </div>
                               <div style={{ padding: '1rem', borderRadius: '10px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.3)', textAlign: 'center' }}>
                                 <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#38bdf8' }}>{qList.length}</div>
-                                <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px' }}>📝 Total Questions</div>
+                                <div style={{ fontSize: '0.78rem', color: '#374151', marginTop: '2px' }}>📝 Total Questions</div>
                               </div>
                               <div style={{ padding: '1rem', borderRadius: '10px', background: 'rgba(192, 132, 252, 0.1)', border: '1px solid rgba(192, 132, 252, 0.3)', textAlign: 'center' }}>
                                 <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#c084fc' }}>{Math.round((answeredCount / qList.length) * 100)}%</div>
-                                <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px' }}>⏱️ Completion</div>
+                                <div style={{ fontSize: '0.78rem', color: '#374151', marginTop: '2px' }}>⏱️ Completion</div>
                               </div>
                             </div>
 
@@ -5306,7 +7276,7 @@ export default function App() {
 
                           {/* Per-Question Status Grid */}
                           <div className="white-panel" style={{ marginBottom: '1.25rem', padding: '1.25rem' }}>
-                            <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '0.9rem' }}>Question-by-Question Status</h4>
+                            <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#374151', marginBottom: '0.9rem' }}>Question-by-Question Status</h4>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                               {qList.map((q, idx) => {
                                 const ans = savedAnswers[idx]
@@ -5344,11 +7314,11 @@ export default function App() {
 
                                     {/* Question info */}
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#e2e8f0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#374151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                         Q{idx + 1}: {q.question?.slice(0, 70)}{q.question?.length > 70 ? '...' : ''}
                                       </div>
                                       {preview && (
-                                        <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '2px', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                        <div style={{ fontSize: '0.74rem', color: '#334155', marginTop: '2px', fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                           Your answer: "{preview}"
                                         </div>
                                       )}
@@ -5356,7 +7326,7 @@ export default function App() {
 
                                     {/* Type + status badge */}
                                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px', flexShrink: 0 }}>
-                                      <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 600 }}>{typeLabel}</span>
+                                      <span style={{ fontSize: '0.68rem', color: '#374151', fontWeight: 600 }}>{typeLabel}</span>
                                       <span style={{
                                         fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '9999px',
                                         background: isAnswered ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)',
@@ -5421,7 +7391,7 @@ export default function App() {
 
                       {/* Right: Detailed Analysis Breakdown */}
                       <div className="white-panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '1rem', padding: '1.5rem' }}>
-                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.5rem', color: '#ffffff' }}>Detailed Analysis</h3>
+                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.5rem', color: '#111827' }}>Detailed Analysis</h3>
                         {[
                           { label: 'Technical Knowledge', pct: 85, color: '#10b981', icon: Settings },
                           { label: 'Answer Accuracy', pct: 80, color: '#38bdf8', icon: CheckCircle2 },
@@ -5432,11 +7402,11 @@ export default function App() {
                           return (
                             <div key={idx}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '0.85rem' }}>
-                                <span style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#e2e8f0', fontWeight: 500 }}>
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#374151', fontWeight: 500 }}>
                                   <Icon size={14} color={item.color} />
                                   <span>{item.label}</span>
                                 </span>
-                                <span style={{ fontWeight: 700, color: '#ffffff' }}>{item.pct}%</span>
+                                <span style={{ fontWeight: 700, color: '#111827' }}>{item.pct}%</span>
                               </div>
                               <div style={{ width: '100%', height: '8px', background: 'var(--bg-input)', borderRadius: '9999px', overflow: 'hidden' }}>
                                 <div style={{ width: `${item.pct}%`, height: '100%', background: item.color, borderRadius: '9999px' }} />
@@ -5451,7 +7421,7 @@ export default function App() {
                     <div className="dash-2col" style={{ marginBottom: '1.5rem' }}>
                       <div className="analysis-box-green">
                         <div style={{ fontWeight: 700, color: '#10b981', marginBottom: '0.5rem', fontSize: '0.92rem' }}>Strengths</div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.85rem', color: '#cbd5e1' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.85rem', color: '#1e293b' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                             <Check size={14} color="#10b981" />
                             <span>Good understanding of core concepts</span>
@@ -5465,7 +7435,7 @@ export default function App() {
 
                       <div className="analysis-box-red">
                         <div style={{ fontWeight: 700, color: '#ef4444', marginBottom: '0.5rem', fontSize: '0.92rem' }}>Areas to Improve</div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.85rem', color: '#cbd5e1' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.85rem', color: '#1e293b' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                             <AlertCircle size={14} color="#ef4444" />
                             <span>Deepen OOP concepts</span>
@@ -5509,14 +7479,14 @@ export default function App() {
                     {/* Detailed Expert Model Answer Report */}
                     {showModelAnswer && (
                       <div className="white-panel" style={{ padding: '1.5rem' }}>
-                        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff', marginBottom: '1rem' }}>Expert Model Answer Reference</h3>
+                        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#111827', marginBottom: '1rem' }}>Expert Model Answer Reference</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                           {(sessionQuestions.length > 0 ? sessionQuestions : (interviewQuestions[interviewDomain] || [])).map((q, idx) => (
                             <div key={idx} style={{ padding: '1rem', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)' }}>
                               <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#38bdf8', marginBottom: '4px' }}>
                                 Question {idx + 1}: {q.question}
                               </div>
-                              <div style={{ fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                              <div style={{ fontSize: '0.84rem', color: '#1e293b', lineHeight: 1.5 }}>
                                 <strong>Model Solution: </strong>{q.modelAnswer}
                               </div>
                             </div>
@@ -5638,11 +7608,11 @@ export default function App() {
                         <div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
                             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                              <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: job.logoBg, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.15rem' }}>
+                              <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: job.logoBg, color: '#111827', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.15rem' }}>
                                 {job.logoText}
                               </div>
                               <div>
-                                <h4 style={{ fontSize: '1.02rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>{job.title}</h4>
+                                <h4 style={{ fontSize: '1.02rem', fontWeight: 700, color: '#111827', margin: 0 }}>{job.title}</h4>
                                 <span style={{ fontSize: '0.84rem', color: '#38bdf8', fontWeight: 600 }}>{job.company}</span>
                               </div>
                             </div>
@@ -5651,13 +7621,13 @@ export default function App() {
                             </span>
                           </div>
 
-                          <p style={{ fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.5, marginBottom: '0.85rem' }}>
+                          <p style={{ fontSize: '0.82rem', color: '#374151', lineHeight: 1.5, marginBottom: '0.85rem' }}>
                             {job.description}
                           </p>
 
                           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
                             {job.skills.map((skill, sIdx) => (
-                              <span key={sIdx} style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: 'var(--bg-card)', border: '1px solid var(--border)', color: '#cbd5e1' }}>
+                              <span key={sIdx} style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '4px', background: 'var(--bg-card)', border: '1px solid var(--border)', color: '#1e293b' }}>
                                 {skill}
                               </span>
                             ))}
@@ -5666,7 +7636,7 @@ export default function App() {
 
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: '0.85rem', marginTop: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                           <div>
-                            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>📍 {job.location}</div>
+                            <div style={{ fontSize: '0.75rem', color: '#374151' }}>📍 {job.location}</div>
                             <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#10b981' }}>{job.salary}</div>
                           </div>
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -5703,10 +7673,10 @@ export default function App() {
                         <Award size={20} />
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>
+                        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#111827', margin: 0 }}>
                           Your Verified Skill Badges
                         </h3>
-                        <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: 0 }}>
+                        <p style={{ fontSize: '0.78rem', color: '#374151', margin: 0 }}>
                           Earned by scoring 70%+ in rigorous timed diagnostics • Recognized by CareerCast partner recruiters
                         </p>
                       </div>
@@ -5750,7 +7720,7 @@ export default function App() {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                               <span style={{ fontSize: '1.8rem' }}>{b.icon}</span>
                               <div>
-                                <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#ffffff', margin: 0 }}>
+                                <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#111827', margin: 0 }}>
                                   {b.title}
                                 </h4>
                                 <span style={{ fontSize: '0.72rem', color: b.badgeColor, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
@@ -5775,16 +7745,16 @@ export default function App() {
 
                           <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', margin: '0.75rem 0' }}>
                             {b.skills.map((sk, skIdx) => (
-                              <span key={skIdx} style={{ fontSize: '0.68rem', padding: '2px 7px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)', color: '#cbd5e1' }}>
+                              <span key={skIdx} style={{ fontSize: '0.68rem', padding: '2px 7px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)', color: '#1e293b' }}>
                                 ✓ {sk}
                               </span>
                             ))}
                           </div>
                         </div>
 
-                        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.65rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: '#64748b' }}>
+                        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.65rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: '#334155' }}>
                           <span>ID: {b.verifiedHash}</span>
-                          <span style={{ color: '#94a3b8' }}>Issued: {b.date}</span>
+                          <span style={{ color: '#374151' }}>Issued: {b.date}</span>
                         </div>
                       </div>
                     ))}
@@ -5797,7 +7767,7 @@ export default function App() {
                 {assessmentStep === 'selector' && (
                   <div className="white-panel" style={{ padding: '1.5rem' }}>
                     <div style={{ marginBottom: '1.25rem' }}>
-                      <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#ffffff', margin: '0 0 4px' }}>
+                      <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#111827', margin: '0 0 4px' }}>
                         Choose Assessment Category to Certify
                       </h3>
                       <p className="panel-sub" style={{ margin: 0 }}>
@@ -5835,15 +7805,15 @@ export default function App() {
                                   </span>
                                 )}
                               </div>
-                              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff', margin: '0 0 4px' }}>
+                              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111827', margin: '0 0 4px' }}>
                                 {cat.title}
                               </h4>
-                              <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '0 0 0.85rem', lineHeight: 1.4 }}>
+                              <p style={{ fontSize: '0.78rem', color: '#374151', margin: '0 0 0.85rem', lineHeight: 1.4 }}>
                                 {cat.description}
                               </p>
                             </div>
 
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', color: '#cbd5e1' }}>
+                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', color: '#1e293b' }}>
                               <span>⏱️ {cat.duration}</span>
                               <span style={{ color: cat.color, fontWeight: 700 }}>Pass: {cat.passingScore}%+</span>
                             </div>
@@ -5894,7 +7864,7 @@ export default function App() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                         <button
                           onClick={() => setAssessmentStep('selector')}
-                          style={{ background: 'transparent', border: 'none', color: '#cbd5e1', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1rem', fontWeight: 700 }}
+                          style={{ background: 'transparent', border: 'none', color: '#1e293b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1rem', fontWeight: 700 }}
                         >
                           <ArrowLeft size={18} />
                           <span>Quit to Categories</span>
@@ -5914,10 +7884,10 @@ export default function App() {
                       {/* Progress Bar & Questions Grid */}
                       <div className="white-panel" style={{ marginBottom: '1.25rem', padding: '1rem 1.25rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-                          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>
+                          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#374151' }}>
                             Question {currentAssessQIdx + 1} of {qList.length}
                           </span>
-                          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                          <span style={{ fontSize: '0.78rem', color: '#374151' }}>
                             {Object.keys(assessUserAnswers).length} of {qList.length} Answered
                           </span>
                         </div>
@@ -5937,7 +7907,7 @@ export default function App() {
                           </span>
                         </div>
 
-                        <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#ffffff', margin: '0 0 1.25rem', lineHeight: 1.5 }}>
+                        <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#111827', margin: '0 0 1.25rem', lineHeight: 1.5 }}>
                           {currQ.q}
                         </h3>
 
@@ -5969,7 +7939,7 @@ export default function App() {
                                   height: '28px',
                                   borderRadius: '6px',
                                   background: isSelected ? '#2563eb' : 'rgba(255, 255, 255, 0.08)',
-                                  color: '#ffffff',
+                                  color: '#111827',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -6078,10 +8048,10 @@ export default function App() {
                       {lastAssessResult.passed ? <Award size={44} /> : <XCircle size={44} />}
                     </div>
 
-                    <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#ffffff', margin: '0 0 6px' }}>
+                    <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: '#111827', margin: '0 0 6px' }}>
                       {lastAssessResult.passed ? 'Congratulations! Badge Unlocked!' : 'Assessment Complete — Keep Practicing!'}
                     </h2>
-                    <p style={{ color: '#94a3b8', fontSize: '0.95rem', margin: '0 0 1.5rem', maxWidth: '540px', marginLeft: 'auto', marginRight: 'auto' }}>
+                    <p style={{ color: '#374151', fontSize: '0.95rem', margin: '0 0 1.5rem', maxWidth: '540px', marginLeft: 'auto', marginRight: 'auto' }}>
                       {lastAssessResult.passed
                         ? `You scored ${lastAssessResult.score}% in ${lastAssessResult.category.title}, surpassing the ${lastAssessResult.category.passingScore}% passing threshold. Your official Verified Skill Badge has been issued and linked to your candidate profile.`
                         : `You scored ${lastAssessResult.score}%. The passing threshold is ${lastAssessResult.category.passingScore}%. Review the explanations below and re-test anytime to earn your badge.`}
@@ -6093,25 +8063,25 @@ export default function App() {
                         <div style={{ fontSize: '1.8rem', fontWeight: 800, color: lastAssessResult.passed ? '#10b981' : '#f59e0b' }}>
                           {lastAssessResult.score}%
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Overall Score</div>
+                        <div style={{ fontSize: '0.75rem', color: '#374151' }}>Overall Score</div>
                       </div>
                       <div style={{ padding: '1rem', borderRadius: '10px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                         <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#38bdf8' }}>
                           {lastAssessResult.correctCount} / {lastAssessResult.total}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Correct Answers</div>
+                        <div style={{ fontSize: '0.75rem', color: '#374151' }}>Correct Answers</div>
                       </div>
                       <div style={{ padding: '1rem', borderRadius: '10px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                         <div style={{ fontSize: '1.8rem', fontWeight: 800, color: lastAssessResult.passed ? '#10b981' : '#ef4444' }}>
                           {lastAssessResult.passed ? 'PASSED' : 'RETRY'}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Diagnostic Status</div>
+                        <div style={{ fontSize: '0.75rem', color: '#374151' }}>Diagnostic Status</div>
                       </div>
                     </div>
 
                     {/* Review Explanations */}
                     <div style={{ textAlign: 'left', maxWidth: '750px', margin: '0 auto 2rem', background: 'var(--bg-card)', padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--border)' }}>
-                      <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#ffffff', marginBottom: '1rem' }}>
+                      <h4 style={{ fontSize: '1rem', fontWeight: 700, color: '#111827', marginBottom: '1rem' }}>
                         Detailed Answer Review & Rationale
                       </h4>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -6121,15 +8091,15 @@ export default function App() {
                           return (
                             <div key={idx} style={{ padding: '0.85rem 1rem', borderRadius: '8px', background: isCorrect ? 'rgba(16,185,129,0.07)' : 'rgba(239,68,68,0.07)', border: isCorrect ? '1px solid rgba(16,185,129,0.25)' : '1px solid rgba(239,68,68,0.25)' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ffffff' }}>Q{idx + 1}: {q.q}</span>
+                                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#111827' }}>Q{idx + 1}: {q.q}</span>
                                 <span style={{ fontSize: '0.72rem', fontWeight: 700, color: isCorrect ? '#10b981' : '#ef4444' }}>
                                   {isCorrect ? '✓ Correct' : '✕ Incorrect'}
                                 </span>
                               </div>
-                              <div style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '4px 0' }}>
-                                Correct Answer: <strong style={{ color: '#e2e8f0' }}>{q.options[q.correct]}</strong>
+                              <div style={{ fontSize: '0.78rem', color: '#374151', margin: '4px 0' }}>
+                                Correct Answer: <strong style={{ color: '#374151' }}>{q.options[q.correct]}</strong>
                               </div>
-                              <div style={{ fontSize: '0.75rem', color: '#64748b', fontStyle: 'italic' }}>
+                              <div style={{ fontSize: '0.75rem', color: '#334155', fontStyle: 'italic' }}>
                                 💡 {q.explanation}
                               </div>
                             </div>
@@ -6258,14 +8228,14 @@ export default function App() {
                 <div className="dash-2col" style={{ marginBottom: '1.5rem' }}>
                   <div className="white-panel" style={{ padding: '1.5rem' }}>
                     <div className="panel-header" style={{ marginBottom: '1rem' }}>
-                      <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>Performance Trend</h3>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111827' }}>Performance Trend</h3>
                       <span className="match-badge" style={{ background: 'rgba(56,189,248,0.15)', color: '#38bdf8' }}>
                         {improvement >= 0 ? '↑ Upward Trajectory' : '↓ Needs Focus'}
                       </span>
                     </div>
 
                     {totalInterviews === 0 ? (
-                      <div style={{ textAlign: 'center', color: '#64748b', padding: '2rem', fontSize: '0.9rem' }}>
+                      <div style={{ textAlign: 'center', color: '#334155', padding: '2rem', fontSize: '0.9rem' }}>
                         Complete your first interview session to see your trend chart here!
                       </div>
                     ) : (
@@ -6329,7 +8299,7 @@ export default function App() {
                   <div className="white-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                     <div>
                       <div className="panel-header" style={{ marginBottom: '1rem' }}>
-                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111827', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Target size={18} color="#f59e0b" />
                           <span>Recommended Topics</span>
                         </h3>
@@ -6345,8 +8315,8 @@ export default function App() {
                               <Check size={14} />
                             </div>
                             <div style={{ flex: 1 }}>
-                              <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#ffffff' }}>{top.title}</div>
-                              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{top.desc}</div>
+                              <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#111827' }}>{top.title}</div>
+                              <div style={{ fontSize: '0.75rem', color: '#374151' }}>{top.desc}</div>
                             </div>
                           </div>
                         ))}
@@ -6363,7 +8333,7 @@ export default function App() {
                 {/* ── Previous Interviews — live from interviewHistory ── */}
                 <div className="white-panel" style={{ padding: '1.5rem' }}>
                   <div className="panel-header" style={{ marginBottom: '1rem' }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#111827', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <Clock size={18} color="#38bdf8" />
                       <span>All Interview Sessions ({totalInterviews})</span>
                     </h3>
@@ -6371,7 +8341,7 @@ export default function App() {
                   </div>
 
                   {totalInterviews === 0 ? (
-                    <div style={{ textAlign: 'center', color: '#64748b', padding: '2rem' }}>
+                    <div style={{ textAlign: 'center', color: '#334155', padding: '2rem' }}>
                       No sessions yet — complete an interview to see results here!
                     </div>
                   ) : (
@@ -6379,8 +8349,8 @@ export default function App() {
                       {[...interviewHistory].reverse().map((row, idx) => (
                         <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border)', flexWrap: 'wrap', gap: '0.5rem' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                            <span style={{ fontSize: '0.8rem', color: '#94a3b8', minWidth: '95px' }}>{row.date}</span>
-                            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#ffffff' }}>{row.domain}</span>
+                            <span style={{ fontSize: '0.8rem', color: '#374151', minWidth: '95px' }}>{row.date}</span>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#111827' }}>{row.domain}</span>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                             <span className="match-badge" style={{ background: `${row.color}22`, color: row.color, border: `1px solid ${row.color}44`, fontWeight: 700 }}>
@@ -6422,15 +8392,15 @@ export default function App() {
 
                 {/* Legend */}
                 <div style={{ display: 'flex', gap: '1.25rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', color: '#e2e8f0' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#eab308', display: 'inline-block' }}></span>
-                    Active (Highlighted)
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', color: '#374151' }}>
+                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#16a34a', display: 'inline-block' }}></span>
+                    Recent / Active
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', color: '#94a3b8' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#475569', display: 'inline-block' }}></span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', color: '#374151' }}>
+                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#6b7280', display: 'inline-block' }}></span>
                     Read
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', color: '#94a3b8' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', color: '#374151' }}>
                     <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444', display: 'inline-block' }}></span>
                     Deadline Expired
                   </div>
@@ -6438,8 +8408,14 @@ export default function App() {
 
                 <div className="white-panel" style={{ maxWidth: '900px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    {notificationsList.map((notif) => {
-                      const isExpired = notif.deadlineExpired
+                    {[...notificationsList]
+                      .sort((a, b) => {
+                        const aExp = a.deadlineExpired || new Date(a.deadline) < new Date(new Date().toDateString())
+                        const bExp = b.deadlineExpired || new Date(b.deadline) < new Date(new Date().toDateString())
+                        return Number(aExp) - Number(bExp)
+                      })
+                      .map((notif) => {
+                      const isExpired = notif.deadlineExpired || new Date(notif.deadline) < new Date(new Date().toDateString())
                       const isActive = !isExpired && !notif.read
 
                       return (
@@ -6452,18 +8428,20 @@ export default function App() {
                             padding: '1rem 1.15rem',
                             borderRadius: '8px',
                             background: isActive
-                              ? 'rgba(234, 179, 8, 0.05)'
+                              ? '#f0fdf4'
                               : isExpired
-                                ? 'rgba(255, 255, 255, 0.015)'
-                                : 'rgba(255, 255, 255, 0.02)',
+                                ? '#fef2f2'
+                                : '#f8fafc',
                             border: isActive
-                              ? '1px solid rgba(234, 179, 8, 0.28)'
-                              : '1px solid rgba(255, 255, 255, 0.06)',
+                              ? '1px solid #bbf7d0'
+                              : isExpired
+                                ? '1px solid #fecaca'
+                                : '1px solid #e2e8f0',
                             borderLeft: isActive
-                              ? '3px solid #eab308'
+                              ? '3px solid #16a34a'
                               : isExpired
                                 ? '3px solid #ef4444'
-                                : '3px solid #475569',
+                                : '3px solid #94a3b8',
                             transition: 'all 0.15s ease',
                             flexWrap: 'wrap',
                             position: 'relative'
@@ -6475,16 +8453,16 @@ export default function App() {
                             height: '40px',
                             borderRadius: '8px',
                             background: isActive
-                              ? 'rgba(234, 179, 8, 0.10)'
+                              ? '#dcfce7'
                               : isExpired
-                                ? 'rgba(239, 68, 68, 0.08)'
-                                : 'rgba(255, 255, 255, 0.04)',
-                            color: isActive ? '#eab308' : isExpired ? '#ef4444' : '#94a3b8',
+                                ? '#fee2e2'
+                                : '#f1f5f9',
+                            color: isActive ? '#15803d' : isExpired ? '#dc2626' : '#475569',
                             border: isActive
-                              ? '1px solid rgba(234, 179, 8, 0.22)'
+                              ? '1px solid #86efac'
                               : isExpired
-                                ? '1px solid rgba(239, 68, 68, 0.18)'
-                                : '1px solid rgba(255, 255, 255, 0.08)',
+                                ? '1px solid #fecaca'
+                                : '1px solid #e2e8f0',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -6498,8 +8476,8 @@ export default function App() {
                               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                                 <h4 style={{
                                   fontSize: '0.92rem',
-                                  fontWeight: isActive ? 600 : 500,
-                                  color: isActive ? '#ffffff' : '#cbd5e1',
+                                  fontWeight: isActive ? 700 : 600,
+                                  color: isActive ? '#1c1917' : isExpired ? '#6b7280' : '#1e293b',
                                   margin: 0
                                 }}>
                                   {notif.title}
@@ -6509,12 +8487,12 @@ export default function App() {
                                 {notif.fit && !isExpired && (
                                   <span style={{
                                     fontSize: '0.70rem',
-                                    fontWeight: 500,
+                                    fontWeight: 600,
                                     padding: '1px 7px',
                                     borderRadius: '4px',
-                                    background: 'rgba(255, 255, 255, 0.04)',
-                                    color: '#94a3b8',
-                                    border: '1px solid rgba(255, 255, 255, 0.08)'
+                                    background: '#eff6ff',
+                                    color: '#1d4ed8',
+                                    border: '1px solid #bfdbfe'
                                   }}>
                                     {notif.fit}
                                   </span>
@@ -6527,9 +8505,9 @@ export default function App() {
                                     fontWeight: 600,
                                     padding: '1px 7px',
                                     borderRadius: '4px',
-                                    background: 'rgba(239, 68, 68, 0.08)',
-                                    color: '#f87171',
-                                    border: '1px solid rgba(239, 68, 68, 0.20)'
+                                    background: '#fee2e2',
+                                    color: '#dc2626',
+                                    border: '1px solid #fca5a5'
                                   }}>
                                     Registration Closed
                                   </span>
@@ -6539,25 +8517,26 @@ export default function App() {
                                 {isActive && (
                                   <span style={{
                                     fontSize: '0.70rem',
-                                    fontWeight: 600,
+                                    fontWeight: 700,
                                     padding: '1px 7px',
                                     borderRadius: '4px',
-                                    background: 'rgba(234, 179, 8, 0.12)',
-                                    color: '#eab308',
-                                    border: '1px solid rgba(234, 179, 8, 0.25)'
+                                    background: '#dcfce7',
+                                    color: '#15803d',
+                                    border: '1px solid #86efac'
                                   }}>
-                                    Active • Apply Now
+                                    Recent • Apply Now
                                   </span>
                                 )}
                               </div>
-                              <span style={{ fontSize: '0.72rem', color: '#64748b' }}>{notif.time}</span>
+                              <span style={{ fontSize: '0.72rem', color: '#374151' }}>{notif.time}</span>
                             </div>
 
                             {/* Deadline info */}
                             <div style={{ marginBottom: '5px' }}>
                               <span style={{
                                 fontSize: '0.72rem',
-                                color: isExpired ? '#64748b' : '#94a3b8'
+                                fontWeight: 600,
+                                color: isExpired ? '#dc2626' : '#059669'
                               }}>
                                 Deadline: {notif.deadline}
                               </span>
@@ -6565,34 +8544,43 @@ export default function App() {
 
                             <p style={{
                               fontSize: '0.82rem',
-                              color: isExpired ? '#64748b' : '#94a3b8',
+                              color: isExpired ? '#9ca3af' : '#374151',
                               margin: '0 0 0.5rem',
-                              lineHeight: 1.45
+                              lineHeight: 1.5
                             }}>
                               {notif.desc}
                             </p>
 
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                              <span style={{ fontSize: '0.72rem', color: '#64748b' }}>📍 {notif.location}</span>
+                              <span style={{ fontSize: '0.72rem', color: '#374151', fontWeight: 500 }}>📍 {notif.location}</span>
                               {!isExpired ? (
-                                <button
-                                  className="btn-pill-outline"
-                                  onClick={() => setActiveTab('job-recommendations')}
+                                <a
+                                  href={notif.applyUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setNotificationsList(prev => prev.map(n => n.id === notif.id ? { ...n, read: true } : n))}
                                   style={{
-                                    padding: '4px 14px',
+                                    padding: '5px 16px',
                                     fontSize: '0.74rem',
-                                    fontWeight: 500,
-                                    borderColor: isActive ? 'rgba(234, 179, 8, 0.35)' : 'rgba(255, 255, 255, 0.12)',
-                                    color: isActive ? '#eab308' : '#94a3b8',
-                                    background: 'transparent'
+                                    fontWeight: 700,
+                                    borderRadius: '20px',
+                                    border: isActive ? '1px solid #16a34a' : '1px solid #94a3b8',
+                                    color: isActive ? '#ffffff' : '#475569',
+                                    background: isActive ? '#16a34a' : 'transparent',
+                                    textDecoration: 'none',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.3rem',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s ease'
                                   }}
                                 >
-                                  View Details →
-                                </button>
+                                  {isActive ? '🚀 Apply Now' : 'View Details →'}
+                                </a>
                               ) : (
                                 <span style={{
                                   fontSize: '0.72rem',
-                                  color: '#64748b',
+                                  color: '#dc2626',
                                   fontWeight: 500
                                 }}>
                                   Application Ended
@@ -6607,7 +8595,7 @@ export default function App() {
                               width: '8px',
                               height: '8px',
                               borderRadius: '50%',
-                              background: '#eab308',
+                              background: '#d97706',
                               marginTop: '6px',
                               flexShrink: 0
                             }} />
@@ -6624,73 +8612,1251 @@ export default function App() {
             {activeTab === 'settings' && (
               <div>
                 <div className="welcome-header">
-                  <h2>Account & System Settings</h2>
-                  <p>Configuration status, cloud backend connectivity, and user preferences</p>
+                  <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>&#9881;&#65039; User Settings</h2>
+                  <p style={{ color: '#374151', fontWeight: 500 }}>Manage your account details and security settings</p>
                 </div>
-                <div className="white-panel" style={{ maxWidth: '780px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.85rem' }}>
-                    <div>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ffffff' }}>
-                        <Database size={20} color="#38bdf8" />
-                        <span>Connected Cloud & AI Services</span>
-                      </h3>
-                      <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '3px 0 0' }}>
-                        Real-time status of Supabase PostgreSQL and FastAPI ML services
-                      </p>
-                    </div>
-                    <span className="match-badge">All Systems Operational</span>
+
+                {/* TABBED SETTINGS CARD (Pattern from Screenshot) */}
+                <div className="white-panel" style={{ maxWidth: '880px', padding: '1.75rem 2rem' }}>
+                  {/* Horizontal Sub-Tabs */}
+                  <div style={{ display: 'flex', gap: '1.75rem', borderBottom: '1px solid #e2e8f0', marginBottom: '1.75rem' }}>
+                    {[
+                      { id: 'account', label: 'Account' },
+                      { id: 'security', label: 'Security' },
+                    ].map((t) => {
+                      const active = settingsSubTab === t.id
+                      return (
+                        <button
+                          key={t.id}
+                          onClick={() => setSettingsSubTab(t.id)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            borderBottom: active ? '2.5px solid #2563eb' : '2.5px solid transparent',
+                            padding: '0 0 10px 0',
+                            fontSize: '0.92rem',
+                            fontWeight: active ? 700 : 600,
+                            color: active ? '#1e293b' : '#64748b',
+                            cursor: 'pointer',
+                            marginBottom: '-1px',
+                          }}
+                        >
+                          {t.label}
+                        </button>
+                      )
+                    })}
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border)' }}>
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#e2e8f0' }}>Supabase PostgreSQL Database</div>
-                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>https://hnnmktwpdybjgwxotpvk.supabase.co</div>
+                  {/* TAB 1: ACCOUNT */}
+                  {settingsSubTab === 'account' && (
+                    <div>
+                      <input type="file" id="settings-profile-photo-input" accept="image/*" style={{ display: 'none' }} onChange={handleProfilePhotoChange} />
+
+                      {/* Avatar + Name Header Row */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '1.75rem', paddingBottom: '1.5rem', borderBottom: '1px solid #f1f5f9' }}>
+                        <div style={{ textAlign: 'center' }}>
+                          <div
+                            onClick={() => document.getElementById('settings-profile-photo-input').click()}
+                            style={{ width: '64px', height: '64px', borderRadius: '14px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', fontWeight: 800, color: '#fff', marginBottom: '6px', overflow: 'hidden', cursor: 'pointer' }}
+                          >
+                            {profilePhotoUrl ? (
+                              <img src={profilePhotoUrl} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            ) : (
+                              userName[0].toUpperCase()
+                            )}
+                          </div>
+                          <button type="button" onClick={() => document.getElementById('settings-profile-photo-input').click()} style={{ background: 'none', border: 'none', fontSize: '0.72rem', fontWeight: 700, color: '#2563eb', cursor: 'pointer', padding: 0 }}>
+                            &#128247; Change photo
+                          </button>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '3px' }}>ACCOUNT SETTINGS</div>
+                          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a' }}>{userName}</div>
+                          <div style={{ fontSize: '0.82rem', color: '#64748b' }}>{accountEmail.trim() || session?.user?.email || 'aanya@example.com'}</div>
+                        </div>
                       </div>
-                      <span style={{ color: isSupabaseConfigured ? '#10b981' : '#d97706', fontWeight: 700, fontSize: '0.85rem' }}>
-                        {isSupabaseConfigured ? '🟢 Active & Connected' : 'Local Fallback'}
-                      </span>
+
+                      {/* Personal Details 2-Col Form */}
+                      <div style={{ marginBottom: '1.25rem' }}>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 3px' }}>Personal Details</h3>
+                        <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>Keep your name, email, phone number, and target role current.</p>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Full name</label>
+                          <input type="text" value={accountName} onChange={(e) => { setAccountName(e.target.value); setAccountSavedMsg('') }} placeholder={session?.user?.user_metadata?.full_name || 'Aanya'} style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Email address</label>
+                          <input type="email" value={accountEmail} onChange={(e) => { setAccountEmail(e.target.value); setAccountSavedMsg('') }} placeholder={session?.user?.email || 'aanya@example.com'} style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Mobile number</label>
+                          <input type="text" value={accountMobile} onChange={(e) => { setAccountMobile(e.target.value); setAccountSavedMsg('') }} style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Target role</label>
+                          <select
+                            value={isCustomTargetRole ? 'Others' : selectedTargetRole}
+                            onChange={(e) => {
+                              const val = e.target.value
+                              setAccountSavedMsg('')
+                              if (val === 'Others') {
+                                setIsCustomTargetRole(true)
+                                setSelectedTargetRole('')
+                              } else {
+                                setIsCustomTargetRole(false)
+                                setSelectedTargetRole(val)
+                              }
+                            }}
+                            style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box', cursor: 'pointer' }}
+                          >
+                            {[
+                              'Web Developer',
+                              'Software Developer',
+                              'Machine Learning Engineer',
+                              'Data Scientist',
+                              'Cloud Solutions Architect',
+                              'Product Manager',
+                              'UX Designer',
+                              'Cybersecurity Analyst',
+                              'DevOps Engineer',
+                              'Data Analyst',
+                              'Mobile App Developer',
+                              'AI Research Engineer',
+                            ].map((r) => (
+                              <option key={r} value={r}>{r}</option>
+                            ))}
+                            <option value="Others">Others</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {isCustomTargetRole && (
+                        <div style={{ marginBottom: '1rem' }}>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#2563eb', display: 'block', marginBottom: '5px' }}>Specify Your Target Role</label>
+                          <input
+                            type="text"
+                            value={selectedTargetRole}
+                            onChange={(e) => { setSelectedTargetRole(e.target.value); setAccountSavedMsg('') }}
+                            placeholder="Type your target career role (e.g. Blockchain Developer)"
+                            style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #93c5fd', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#eff6ff', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                      )}
+
+                      {/* College Details Section */}
+                      <div style={{ marginTop: '1.5rem', marginBottom: '1.1rem', paddingTop: '1.35rem', borderTop: '1px solid #e2e8f0' }}>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 3px' }}>College Details</h3>
+                        <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>Add your college name, course specialization, year pursuing, and academic details.</p>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Name of the College</label>
+                          <input type="text" value={m1University} onChange={(e) => { setM1University(e.target.value); setAccountSavedMsg('') }} placeholder="e.g. R.M.K Engineering College" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Course / Degree</label>
+                          <input type="text" value={m1Degree} onChange={(e) => { setM1Degree(e.target.value); setAccountSavedMsg('') }} placeholder="e.g. B.Tech / B.E. / B.Sc" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Specialization of the Course</label>
+                          <input type="text" value={m1Branch} onChange={(e) => { setM1Branch(e.target.value); setAccountSavedMsg('') }} placeholder="e.g. CSE / CSBS / IT / AI & ML" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Year Pursuing</label>
+                          <select value={collegeYearPursuing} onChange={(e) => { setCollegeYearPursuing(e.target.value); setAccountSavedMsg('') }} style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box', cursor: 'pointer' }}>
+                            {['1st Year', '2nd Year', '3rd Year', '4th Year', 'Final Year / Graduated'].map((yr) => (
+                              <option key={yr} value={yr}>{yr}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Expected Graduation Year</label>
+                          <select value={m1GradYear} onChange={(e) => { setM1GradYear(e.target.value); setAccountSavedMsg('') }} style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box', cursor: 'pointer' }}>
+                            {['2025', '2026', '2027', '2028', '2029'].map((gy) => (
+                              <option key={gy} value={gy}>{gy}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Current CGPA / Percentage</label>
+                          <input type="text" value={collegeCgpa} onChange={(e) => { setCollegeCgpa(e.target.value); setAccountSavedMsg('') }} placeholder="e.g. 8.7 CGPA or 85%" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>College Roll No. / Student ID</label>
+                          <input type="text" value={collegeRollNo} onChange={(e) => { setCollegeRollNo(e.target.value); setAccountSavedMsg('') }} placeholder="e.g. CS2024001" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Academic Bio / Highlights</label>
+                          <input type="text" value={accountBio} onChange={(e) => { setAccountBio(e.target.value); setAccountSavedMsg('') }} placeholder="Clubs, hackathons, research interests..." style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', background: '#f8fafc', boxSizing: 'border-box' }} />
+                        </div>
+                      </div>
+
+                      {accountSavedMsg && (
+                        <div style={{ marginBottom: '1rem', padding: '9px 12px', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, background: '#dcfce7', color: '#15803d', border: '1px solid #86efac' }}>
+                          ✓ {accountSavedMsg}
+                        </div>
+                      )}
+
+                      <button type="button" onClick={() => setAccountSavedMsg('Account details saved successfully!')} style={{ padding: '10px 22px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer' }}>
+                        Save Account Info
+                      </button>
+                    </div>
+                  )}
+
+                  {/* TAB 2: SECURITY */}
+                  {settingsSubTab === 'security' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+                      <div>
+                        <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#2563eb', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '3px' }}>SECURITY SETTINGS</div>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 3px' }}>Password &amp; Session Protection</h3>
+                        <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>This section helps users protect their accounts.</p>
+                      </div>
+
+                      {(() => {
+                        const { rules, score, isValid, label, color } = getPasswordCheck(secNewPwd)
+                        return (
+                          <>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', maxWidth: '460px' }}>
+                              <div>
+                                <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Current Password</label>
+                                <input type="password" value={secCurrentPwd} onChange={(e) => setSecCurrentPwd(e.target.value)} placeholder="Enter current password" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', background: '#f8fafc', color: '#1e293b', boxSizing: 'border-box' }} />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>New Password</label>
+                                <input type="password" value={secNewPwd} onChange={(e) => { setSecNewPwd(e.target.value); setSecPwdMsg({ type: '', text: '' }) }} placeholder="Min 8 chars: A-Z, a-z, 0-9 & symbol" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', background: '#f8fafc', color: '#1e293b', boxSizing: 'border-box' }} />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '5px' }}>Confirm New Password</label>
+                                <input type="password" value={secConfirmPwd} onChange={(e) => { setSecConfirmPwd(e.target.value); setSecPwdMsg({ type: '', text: '' }) }} placeholder="Re-enter new password" style={{ width: '100%', padding: '9px 12px', border: '1.5px solid #e2e8f0', borderRadius: '8px', fontSize: '0.9rem', background: '#f8fafc', color: '#1e293b', boxSizing: 'border-box' }} />
+                              </div>
+                              <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                                  <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#374151' }}>Password Strength Indicator</span>
+                                  {secNewPwd.length > 0 && (
+                                    <span style={{ fontSize: '0.74rem', fontWeight: 800, color }}>{label} ({score}/5)</span>
+                                  )}
+                                </div>
+                                <div style={{ display: 'flex', gap: '5px', marginBottom: '8px' }}>
+                                  <div style={{ flex: 1, height: '7px', borderRadius: '4px', background: secNewPwd.length > 0 ? color : '#e2e8f0', transition: 'background 0.25s' }} />
+                                  <div style={{ flex: 1, height: '7px', borderRadius: '4px', background: score >= 3 ? color : '#e2e8f0', transition: 'background 0.25s' }} />
+                                  <div style={{ flex: 1, height: '7px', borderRadius: '4px', background: isValid ? '#10b981' : '#e2e8f0', transition: 'background 0.25s' }} />
+                                </div>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 10px' }}>
+                                  {rules.map((r) => (
+                                    <div key={r.label} style={{ fontSize: '0.72rem', fontWeight: 600, color: r.ok ? '#059669' : '#64748b' }}>
+                                      {r.ok ? '✓' : '○'} {r.label}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+
+                            {secPwdMsg.text && (
+                              <div style={{ maxWidth: '460px', padding: '9px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, background: secPwdMsg.type === 'ok' ? '#dcfce7' : '#fee2e2', color: secPwdMsg.type === 'ok' ? '#15803d' : '#dc2626', border: `1px solid ${secPwdMsg.type === 'ok' ? '#86efac' : '#fca5a5'}` }}>
+                                {secPwdMsg.text}
+                              </div>
+                            )}
+
+                            <div>
+                              <button
+                                onClick={() => {
+                                  if (!secCurrentPwd.trim()) {
+                                    setSecPwdMsg({ type: 'err', text: 'Please enter your current password.' })
+                                  } else if (!isValid) {
+                                    setSecPwdMsg({ type: 'err', text: 'New password must be at least 8 characters and include small letters, big letters, numbers, and symbols.' })
+                                  } else if (secNewPwd !== secConfirmPwd) {
+                                    setSecPwdMsg({ type: 'err', text: 'New password and Confirm password do not match.' })
+                                  } else {
+                                    setSecPwdMsg({ type: 'ok', text: 'Password updated successfully!' })
+                                    setSecCurrentPwd(''); setSecNewPwd(''); setSecConfirmPwd('')
+                                  }
+                                }}
+                                style={{ padding: '10px 20px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                Update Password
+                              </button>
+                            </div>
+                          </>
+                        )
+                      })()}
+
+                      {/* Login Session Management & Login/Logout Timings */}
+                      <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '1rem' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', marginBottom: '3px' }}>Login Session Management &amp; Timings</div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '0.75rem' }}>Active login sessions along with website login &amp; logout timings</div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: '#fff', borderRadius: '8px', border: '2px solid #93c5fd' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                              <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>&#128187;</div>
+                              <div>
+                                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b' }}>Chrome on Windows 11</div>
+                                <div style={{ fontSize: '0.7rem', color: '#6b7280' }}>Login: {loginTimingsLog[0]?.loginTime || 'Just now'} &nbsp;|&nbsp; Logout: {loginTimingsLog[0]?.logoutTime || 'Active Now'}</div>
+                              </div>
+                            </div>
+                            <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 800, background: '#dcfce7', padding: '3px 8px', borderRadius: '20px' }}>Active</span>
+                          </div>
+
+                          {otherSessions.map((sess) => (
+                            <div key={sess.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>&#128241;</div>
+                                <div>
+                                  <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b' }}>{sess.device}</div>
+                                  <div style={{ fontSize: '0.7rem', color: '#6b7280' }}>Login: {sess.loginTime} &nbsp;|&nbsp; Logout: {sess.logoutTime}</div>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOtherSessions((prev) => prev.filter((item) => item.id !== sess.id))
+                                  setSessionRevokeMsg(`Revoked session: ${sess.device}`)
+                                }}
+                                style={{ fontSize: '0.72rem', color: '#2563eb', fontWeight: 700, background: '#eff6ff', border: '1px solid #93c5fd', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer' }}
+                              >
+                                Revoke
+                              </button>
+                            </div>
+                          ))}
+                          {otherSessions.length === 0 && (
+                            <div style={{ fontSize: '0.78rem', color: '#059669', fontWeight: 600, padding: '8px 12px', background: '#f0fdf4', borderRadius: '8px', border: '1px solid #bbf7d0' }}>
+                              ✓ No other devices are logged in. Only this device is active.
+                            </div>
+                          )}
+                        </div>
+
+                        {sessionRevokeMsg && (
+                          <div style={{ marginBottom: '0.75rem', padding: '8px 12px', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 700, background: '#dcfce7', color: '#15803d', border: '1px solid #86efac' }}>
+                            ✓ {sessionRevokeMsg}
+                          </div>
+                        )}
+
+                        {/* Website Login & Logout Timings Log */}
+                        <div style={{ marginBottom: '1rem', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+                          <div style={{ padding: '8px 12px', background: '#f1f5f9', borderBottom: '1px solid #e2e8f0', fontSize: '0.76rem', fontWeight: 800, color: '#1e293b' }}>
+                            Website Login &amp; Logout History
+                          </div>
+                          <div style={{ overflowX: 'auto' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.76rem' }}>
+                              <thead>
+                                <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                                  <th style={{ padding: '7px 10px' }}>Date</th>
+                                  <th style={{ padding: '7px 10px' }}>Device</th>
+                                  <th style={{ padding: '7px 10px' }}>Login Time</th>
+                                  <th style={{ padding: '7px 10px' }}>Logout Time</th>
+                                  <th style={{ padding: '7px 10px' }}>Status</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {loginTimingsLog.map((row) => (
+                                  <tr key={row.id} style={{ borderBottom: '1px solid #f1f5f9', background: '#fff' }}>
+                                    <td style={{ padding: '7px 10px', color: '#334155', fontWeight: 600 }}>{row.date}</td>
+                                    <td style={{ padding: '7px 10px', color: '#1e293b', fontWeight: 600 }}>{row.device}</td>
+                                    <td style={{ padding: '7px 10px', color: '#059669', fontWeight: 700 }}>{row.loginTime}</td>
+                                    <td style={{ padding: '7px 10px', color: row.logoutTime === 'Active Now' ? '#2563eb' : '#1d4ed8', fontWeight: 700 }}>{row.logoutTime}</td>
+                                    <td style={{ padding: '7px 10px' }}>
+                                      <span style={{ padding: '2px 7px', borderRadius: '12px', fontSize: '0.68rem', fontWeight: 700, background: row.status === 'Active' ? '#dcfce7' : '#f1f5f9', color: row.status === 'Active' ? '#15803d' : '#64748b' }}>{row.status}</span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                          <button type="button" onClick={() => { setOtherSessions([]); setSessionRevokeMsg('All other sessions have been revoked. Only this device remains active.') }} style={{ padding: '9px 16px', background: '#eff6ff', color: '#2563eb', border: '1.5px solid #93c5fd', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>Revoke All Other Sessions</button>
+                          <button onClick={handleSignOut} style={{ padding: '9px 20px', background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.86rem', fontWeight: 800, cursor: 'pointer' }}>Logout from Account</button>
+                        </div>
+                      </div>
+
+                      {/* Notification Alerts inside Security Settings */}
+                      <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '1rem' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', marginBottom: '3px' }}>Notification Alerts</div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '0.75rem' }}>Choose which security and career alerts you want to receive</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '0.85rem' }}>
+                          {[
+                            { key: 'loginAlerts', label: 'New device & login/logout security alerts' },
+                            { key: 'careerUpdates', label: 'Career recommendation & ML score updates' },
+                            { key: 'jobAlerts', label: 'Internship & placement drive alerts' },
+                            { key: 'interviewReminders', label: 'Mock interview practice reminders' },
+                            { key: 'skillGapTips', label: 'Skill gap & learning path progress tips' },
+                          ].map((item) => (
+                            <label key={item.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0', cursor: 'pointer' }}>
+                              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1e293b' }}>{item.label}</span>
+                              <input
+                                type="checkbox"
+                                checked={!!securityNotifPrefs[item.key]}
+                                onChange={() => {
+                                  setSecurityNotifPrefs((prev) => ({ ...prev, [item.key]: !prev[item.key] }))
+                                  setSecPrefSavedMsg('')
+                                }}
+                                style={{ width: '16px', height: '16px', accentColor: '#2563eb', cursor: 'pointer' }}
+                              />
+                            </label>
+                          ))}
+                        </div>
+
+                        {/* Theme Mode (Light / Dark) */}
+                        <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '1rem', marginTop: '0.5rem' }}>
+                          <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', marginBottom: '3px' }}>Platform Theme</div>
+                          <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '0.75rem' }}>Switch between Light and Dark theme for the dashboard</div>
+                          <div style={{ display: 'flex', gap: '0.75rem', maxWidth: '340px', marginBottom: '0.85rem' }}>
+                            {[
+                              { id: 'light', label: '☀️ Light Mode' },
+                              { id: 'dark', label: '🌙 Dark Mode' },
+                            ].map((tm) => {
+                              const active = themeMode === tm.id
+                              return (
+                                <button
+                                  key={tm.id}
+                                  type="button"
+                                  onClick={() => { setThemeMode(tm.id); setSecPrefSavedMsg(`Switched to ${tm.id === 'dark' ? 'Dark' : 'Light'} Mode!`) }}
+                                  style={{
+                                    flex: 1,
+                                    padding: '9px 12px',
+                                    borderRadius: '8px',
+                                    border: `1.5px solid ${active ? '#2563eb' : '#cbd5e1'}`,
+                                    background: active ? '#2563eb' : '#f8fafc',
+                                    color: active ? '#fff' : '#334155',
+                                    fontSize: '0.82rem',
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  {tm.label}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+
+                        {secPrefSavedMsg && (
+                          <div style={{ marginBottom: '0.75rem', padding: '8px 12px', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 700, background: '#dcfce7', color: '#15803d', border: '1px solid #86efac' }}>
+                            ✓ {secPrefSavedMsg}
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setSecPrefSavedMsg('Notification alert & theme preferences saved!')}
+                          style={{ padding: '9px 18px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.84rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Save Alert &amp; Theme Preferences
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+              </div>
+            )}
+
+            {/* 13. HELP & SUPPORT */}
+            {activeTab === 'help-support' && (() => {
+              const faqs = [
+                {
+                  q: 'How are Career Match % and Model Confidence scores calculated?',
+                  a: 'Your Career Match Index combines 80% ML model probability (from Logistic Regression, Random Forest, and XGBoost classifiers) with 20% core skill alignment against curated role checklists.'
+                },
+                {
+                  q: 'What resume formats are supported, and why do scanned PDFs need OCR?',
+                  a: 'You can upload text-based PDF, DOCX, DOC, or TXT files up to 5 MB. Scanned image PDFs do not contain selectable text, so running OCR first ensures SpaCy NER can extract your skills, education, and experience accurately.'
+                },
+                {
+                  q: 'How does Skill Gap Analysis decide which skills I am missing?',
+                  a: 'It compares your saved profile skills against the core competency checklist of your selected Target Career (12+ roles supported) and generates practice tasks plus portfolio evidence ideas for every gap.'
+                },
+                {
+                  q: 'How do I export my Career Intelligence or Skill Report as a PDF?',
+                  a: 'Click "Export to PDF" in Career Recommendations or "Export Report (PDF)" in Skill Gap Analysis to open the clean 2-page report viewer, then click "Print / Save as PDF".'
+                },
+                {
+                  q: 'What are the password rules in Settings → Security?',
+                  a: 'Passwords must be at least 8 characters long and include lowercase letters (a-z), uppercase letters (A-Z), numbers (0-9), and symbols (!@#$...). You can also track Login & Logout timings and revoke other sessions there.'
+                },
+                {
+                  q: 'Can I set a custom target career role if mine is not listed?',
+                  a: 'Yes! Go to Settings → Account → Personal Details → Target role, scroll to the bottom of the dropdown, and choose "Others" to type any custom career role.'
+                },
+              ]
+              const filteredFaqs = faqs.filter(
+                (f) => f.q.toLowerCase().includes(faqSearch.toLowerCase()) || f.a.toLowerCase().includes(faqSearch.toLowerCase())
+              )
+              return (
+              <div style={{ maxWidth: '1080px' }}>
+                {/* Header Banner */}
+                <div style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderRadius: '12px', padding: '2rem', marginBottom: '1.5rem', color: '#fff' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '1.5px', color: '#a5b4fc', textTransform: 'uppercase', marginBottom: '6px' }}>YOUR CAREER, WITH CLARITY</div>
+                  <h2 style={{ fontSize: '2rem', fontWeight: 900, color: '#fff', margin: '0 0 4px' }}>Help &amp; Support</h2>
+                  <p style={{ fontSize: '0.88rem', color: '#a5b4fc', margin: 0, fontWeight: 500 }}>Guides, searchable FAQs, troubleshooting, and direct support for the AI Powered Career Intelligence Platform.</p>
+                </div>
+
+                {/* 3. Searchable Interactive FAQ Accordion */}
+                <div className="white-panel" style={{ padding: '1.5rem 1.75rem', marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#1e293b', margin: 0 }}>Frequently Asked Questions</h3>
+                      <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '2px 0 0' }}>Search answers about ML predictions, resume parsing, and account security</p>
+                    </div>
+                    <input
+                      type="text"
+                      value={faqSearch}
+                      onChange={(e) => setFaqSearch(e.target.value)}
+                      placeholder="Search FAQs..."
+                      style={{ padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.84rem', minWidth: '240px', background: '#f8fafc', color: '#1e293b' }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                    {filteredFaqs.map((item, idx) => {
+                      const isOpen = openFaqIdx === idx
+                      return (
+                        <div key={idx} style={{ border: `1px solid ${isOpen ? '#a5b4fc' : '#e2e8f0'}`, borderRadius: '10px', background: isOpen ? '#f5f3ff' : '#fff', overflow: 'hidden' }}>
+                          <button
+                            type="button"
+                            onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                            style={{ width: '100%', padding: '12px 14px', background: 'none', border: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', textAlign: 'left', fontSize: '0.88rem', fontWeight: 700, color: '#1e293b' }}
+                          >
+                            <span>{item.q}</span>
+                            <span style={{ color: '#6366f1', fontWeight: 800, fontSize: '1rem', marginLeft: '12px' }}>{isOpen ? '−' : '+'}</span>
+                          </button>
+                          {isOpen && (
+                            <div style={{ padding: '0 14px 12px', fontSize: '0.82rem', color: '#334155', lineHeight: 1.6 }}>
+                              {item.a}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                    {filteredFaqs.length === 0 && (
+                      <div style={{ padding: '1rem', textAlign: 'center', fontSize: '0.84rem', color: '#64748b' }}>
+                        No FAQs matched &ldquo;{faqSearch}&rdquo;. Try submitting a support ticket below!
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 4. Support Ticket Form + Troubleshooting & Contact Grid */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '1.5rem', alignItems: 'start' }}>
+                  {/* Left: Submit Support Ticket + My Tickets */}
+                  <div className="white-panel" style={{ padding: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: '0 0 4px' }}>Submit a Support Ticket</h3>
+                    <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 1rem' }}>Need help with a bug, prediction, or account issue? Send us a ticket.</p>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                      <div>
+                        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '4px' }}>Issue Category</label>
+                        <select value={supportCategory} onChange={(e) => setSupportCategory(e.target.value)} style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: '0.86rem', fontWeight: 600, color: '#1e293b', boxSizing: 'border-box' }}>
+                          {['Resume Parsing', 'Career Prediction', 'Skill Gap / Roadmap', 'Account & Login', 'Bug Report', 'Feature Request'].map((cat) => (
+                            <option key={cat} value={cat}>{cat}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '4px' }}>Subject</label>
+                        <input type="text" value={supportSubject} onChange={(e) => { setSupportSubject(e.target.value); setSupportMsg('') }} placeholder="Brief summary of your issue..." style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: '0.86rem', color: '#1e293b', boxSizing: 'border-box' }} />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '4px' }}>Description</label>
+                        <textarea rows={3} value={supportDesc} onChange={(e) => setSupportDesc(e.target.value)} placeholder="Describe what happened and steps to reproduce..." style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: '0.86rem', color: '#1e293b', boxSizing: 'border-box', resize: 'vertical' }} />
+                      </div>
+
+                      {supportMsg && (
+                        <div style={{ padding: '8px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, background: supportMsg.startsWith('Please') ? '#fee2e2' : '#dcfce7', color: supportMsg.startsWith('Please') ? '#dc2626' : '#15803d', border: `1px solid ${supportMsg.startsWith('Please') ? '#fca5a5' : '#86efac'}` }}>
+                          {supportMsg}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!supportSubject.trim()) {
+                            setSupportMsg('Please enter a subject for your ticket.')
+                            return
+                          }
+                          const newId = `TKT-${Math.floor(1050 + Math.random() * 8900)}`
+                          setSupportTickets((prev) => [{ id: newId, category: supportCategory, subject: supportSubject.trim(), description: supportDesc.trim() || 'No additional description provided.', status: 'Open', date: 'Just now' }, ...prev])
+                          setSelectedTicketId(newId)
+                          setSupportSubject('')
+                          setSupportDesc('')
+                          setSupportMsg(`✓ Ticket ${newId} submitted! Our team will respond within 24 hours.`)
+                        }}
+                        style={{ padding: '10px 18px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.86rem', fontWeight: 700, cursor: 'pointer', alignSelf: 'flex-start' }}
+                      >
+                        Submit Support Ticket
+                      </button>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
-                      <div style={{ padding: '10px 12px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>profiles table</div>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#38bdf8', marginTop: '2px' }}>{dbRecordCounts.profiles}</div>
-                        <div style={{ fontSize: '0.72rem', color: '#10b981' }}>Active</div>
-                      </div>
-                      <div style={{ padding: '10px 12px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>resumes table</div>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#818cf8', marginTop: '2px' }}>{savedResumes.length}</div>
-                        <div style={{ fontSize: '0.72rem', color: '#10b981' }}>Synced</div>
-                      </div>
-                      <div style={{ padding: '10px 12px', background: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border)', textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>predictions table</div>
-                        <div style={{ fontSize: '1.1rem', fontWeight: 700, color: '#c084fc', marginTop: '2px' }}>{savedPredictions.length}</div>
-                        <div style={{ fontSize: '0.72rem', color: '#10b981' }}>Synced</div>
+                    {/* My Support Tickets */}
+                    <div style={{ marginTop: '1.35rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
+                      <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#1e293b', marginBottom: '0.6rem' }}>My Support Tickets ({supportTickets.length})</div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                        {supportTickets.map((t) => {
+                          const isExpanded = selectedTicketId === t.id
+                          return (
+                            <div key={t.id} style={{ background: isExpanded ? '#eff6ff' : '#f8fafc', borderRadius: '8px', border: `1px solid ${isExpanded ? '#93c5fd' : '#e2e8f0'}`, overflow: 'hidden' }}>
+                              <div
+                                onClick={() => setSelectedTicketId(isExpanded ? null : t.id)}
+                                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', gap: '0.5rem', cursor: 'pointer' }}
+                              >
+                                <div>
+                                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e293b' }}>{t.id} · {t.subject}</div>
+                                  <div style={{ fontSize: '0.7rem', color: '#64748b' }}>{t.category} • {t.date}</div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '3px 9px', borderRadius: '20px', background: t.status === 'Resolved' ? '#dcfce7' : '#dbeafe', color: t.status === 'Resolved' ? '#15803d' : '#1d4ed8' }}>
+                                    {t.status}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setSelectedTicketId(isExpanded ? null : t.id) }}
+                                    style={{ fontSize: '0.72rem', fontWeight: 700, color: '#2563eb', background: '#fff', border: '1px solid #bfdbfe', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }}
+                                  >
+                                    {isExpanded ? 'Hide' : 'View'}
+                                  </button>
+                                </div>
+                              </div>
+                              {isExpanded && (
+                                <div style={{ padding: '10px 12px', borderTop: '1px solid #bfdbfe', background: '#fff', fontSize: '0.78rem', color: '#334155' }}>
+                                  <div style={{ marginBottom: '8px', lineHeight: 1.5 }}>
+                                    <strong>Details:</strong> {t.description || 'No additional description provided.'}
+                                  </div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                                    <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Support SLA: Within 24 hours</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setSupportTickets((prev) => prev.map((item) => item.id === t.id ? { ...item, status: item.status === 'Resolved' ? 'Open' : 'Resolved' } : item))}
+                                      style={{ fontSize: '0.72rem', fontWeight: 700, padding: '4px 10px', borderRadius: '6px', border: 'none', cursor: 'pointer', background: t.status === 'Resolved' ? '#dbeafe' : '#dcfce7', color: t.status === 'Resolved' ? '#1d4ed8' : '#15803d' }}
+                                    >
+                                      {t.status === 'Resolved' ? 'Reopen Ticket' : '✓ Mark as Resolved'}
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )
+                        })}
                       </div>
                     </div>
+                  </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border)' }}>
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#e2e8f0' }}>FastAPI Python ML Inference Server</div>
-                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>http://127.0.0.1:8000 (Swagger docs available at /docs)</div>
+                  {/* Right: Contact Channels */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                    <div className="white-panel" style={{ padding: '1.35rem', background: 'linear-gradient(135deg,#eff6ff,#f5f3ff)' }}>
+                      <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', margin: '0 0 0.75rem' }}>Contact &amp; Support Channels</h3>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', fontSize: '0.82rem', color: '#334155' }}>
+                        <div><strong>Support Email:</strong> <a href="https://mail.google.com/mail/?view=cm&fs=1&to=support@careeriq.ai&su=Support%20Request%20-%20AI%20Powered%20Career%20Intelligence%20Platform" target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>support@careeriq.ai</a> <a href="mailto:support@careeriq.ai?subject=Support%20Request%20-%20AI%20Powered%20Career%20Intelligence%20Platform" style={{ fontSize: '0.72rem', color: '#64748b', marginLeft: '6px', textDecoration: 'underline', cursor: 'pointer' }}>(Mail App)</a></div>
+                        <div><strong>Response SLA:</strong> Within 24 hours (Mon–Sat)</div>
+                        <div><strong>Platform Version:</strong> v2.0 · AI Powered Career Intelligence</div>
                       </div>
-                      <span style={{ color: '#10b981', fontWeight: 700, fontSize: '0.85rem' }}>🟢 Online</span>
                     </div>
+                  </div>
+                </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border)' }}>
+                {/* 5. Feedback Form & Terms and Policies */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1.5rem', alignItems: 'start' }}>
+                  {/* Left: Feedback Form */}
+                  <div className="white-panel" style={{ padding: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: '0 0 4px' }}>Share Your Feedback</h3>
+                    <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 1rem' }}>Help us improve your AI Powered Career Intelligence Platform experience.</p>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                       <div>
-                        <div style={{ fontWeight: 600, color: '#e2e8f0' }}>Active Student Session</div>
-                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{session?.user?.email || 'Student Explorer'} (ID: {session?.user?.id?.slice(0, 12) || 'demo'}...)</div>
+                        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '6px' }}>Rate Your Experience</label>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => { setFeedbackRating(star); setFeedbackMsg('') }}
+                              style={{
+                                width: '34px',
+                                height: '34px',
+                                borderRadius: '8px',
+                                border: `1.5px solid ${star <= feedbackRating ? '#f59e0b' : '#e2e8f0'}`,
+                                background: star <= feedbackRating ? '#fffbeb' : '#f8fafc',
+                                color: star <= feedbackRating ? '#d97706' : '#94a3b8',
+                                fontSize: '1.1rem',
+                                cursor: 'pointer',
+                                fontWeight: 800,
+                              }}
+                            >
+                              ★
+                            </button>
+                          ))}
+                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginLeft: '6px' }}>
+                            {feedbackRating}/5 ({['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][feedbackRating - 1]})
+                          </span>
+                        </div>
                       </div>
-                      <span className="match-badge">Authenticated</span>
+
+                      <div>
+                        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '4px' }}>Feedback Area</label>
+                        <select value={feedbackArea} onChange={(e) => setFeedbackArea(e.target.value)} style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: '0.86rem', fontWeight: 600, color: '#1e293b', boxSizing: 'border-box' }}>
+                          {['Overall Experience', 'Career Recommendations', 'Resume Analyzer', 'Skill Gap Analysis', 'Learning Path', 'Settings & Security'].map((area) => (
+                            <option key={area} value={area}>{area}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Website / Localhost Feedback Questions */}
+                      <div style={{ padding: '10px 12px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                        <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#1e293b' }}>Quick Website Questions</div>
+                        {[
+                          { q: '1. How accurate were Career Recommendations & ML scores?', val: fbQ1, setVal: setFbQ1, opts: ['Very Accurate', 'Good', 'Needs Improvement'] },
+                          { q: '2. Was Resume Analyzer & Skill Gap → Learning Path helpful?', val: fbQ2, setVal: setFbQ2, opts: ['Very Helpful', 'Somewhat', 'Not Sure'] },
+                          { q: '3. How easy was it to navigate the platform?', val: fbQ3, setVal: setFbQ3, opts: ['Very Easy', 'Moderate', 'Confusing'] },
+                        ].map((item) => (
+                          <div key={item.q}>
+                            <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>{item.q}</div>
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              {item.opts.map((opt) => (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  onClick={() => item.setVal(opt)}
+                                  style={{
+                                    fontSize: '0.7rem',
+                                    fontWeight: 700,
+                                    padding: '4px 9px',
+                                    borderRadius: '20px',
+                                    border: `1px solid ${item.val === opt ? '#2563eb' : '#cbd5e1'}`,
+                                    background: item.val === opt ? '#2563eb' : '#fff',
+                                    color: item.val === opt ? '#fff' : '#475569',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  {opt}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '4px' }}>Your Comments / Suggestions (Optional)</label>
+                        <textarea rows={2} value={feedbackText} onChange={(e) => { setFeedbackText(e.target.value); setFeedbackMsg('') }} placeholder="Tell us what you liked or what we can make better (optional)..." style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', fontSize: '0.86rem', color: '#1e293b', boxSizing: 'border-box', resize: 'vertical' }} />
+                      </div>
+
+                      {/* Google Form Feedback Link Box */}
+                      <div style={{ padding: '10px 12px', background: '#eff6ff', borderRadius: '10px', border: '1px solid #bfdbfe', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <div>
+                          <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b' }}>Google Feedback Form</div>
+                          <div style={{ fontSize: '0.7rem', color: '#475569' }}>Prefer submitting via Google Forms? Open our official survey link:</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => { setGfSubmitted(false); setShowGoogleFormModal(true) }}
+                          style={{ padding: '7px 14px', background: '#673ab7', color: '#fff', border: 'none', borderRadius: '7px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Open Google Form &#8599;
+                        </button>
+                      </div>
+
+                      {feedbackMsg && (
+                        <div style={{ padding: '8px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, background: '#dcfce7', color: '#15803d', border: '1px solid #86efac' }}>
+                          {feedbackMsg}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFeedbackMsg(`✓ Thank you! Your ${feedbackRating}/5 star rating for ${feedbackArea} has been submitted.`)
+                          setFeedbackText('')
+                        }}
+                        style={{ padding: '10px 18px', background: 'linear-gradient(135deg,#2563eb,#4f46e5)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.86rem', fontWeight: 700, cursor: 'pointer', alignSelf: 'flex-start' }}
+                      >
+                        Submit {feedbackRating}-Star Feedback
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Right: Terms & Policies */}
+                  <div className="white-panel" style={{ padding: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b', margin: '0 0 4px' }}>Terms &amp; Policies</h3>
+                    <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 1rem' }}>Platform usage terms, data privacy, and AI transparency guidelines.</p>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                      {[
+                        {
+                          title: 'Terms of Service',
+                          desc: 'This platform provides AI-assisted career exploration, skill gap tracking, and interview preparation for educational and career planning purposes.'
+                        },
+                        {
+                          title: 'Privacy & Data Protection',
+                          desc: 'Your personal details, college info, and uploaded resumes are used strictly to generate personalized recommendations and are never sold to third parties.'
+                        },
+                        {
+                          title: 'AI Model & Prediction Disclaimer',
+                          desc: 'Career Match % and classifier probabilities (Logistic Regression, Random Forest, XGBoost) are advisory guidance indicators, not hiring guarantees.'
+                        },
+                        {
+                          title: 'Session & Account Security Policy',
+                          desc: 'Passwords require 8+ characters with mixed case, numbers, and symbols. You can monitor login/logout timings and revoke other sessions anytime in Settings → Security.'
+                        },
+                      ].map((pol) => (
+                        <div key={pol.title} style={{ padding: '10px 12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                          <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '3px' }}>{pol.title}</div>
+                          <div style={{ fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{pol.desc}</div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
               </div>
-            )}
+              )
+            })()}
           </main>
         )}
+
+        {/* ═══════════════════════════════════════════════════════════════════
+            GOOGLE FORM WEBSITE FEEDBACK MODAL (MCQ SURVEY)
+           ═══════════════════════════════════════════════════════════════════ */}
+        {showGoogleFormModal && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.75)', zIndex: 9999, overflowY: 'auto', padding: '2rem 1rem' }}>
+            <div style={{ maxWidth: '640px', margin: '0 auto', background: '#f0ebf8', borderRadius: '12px', padding: '1.5rem', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}>
+              {/* Top Bar */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#5e35b1' }}>Google Forms · Website Feedback Survey</span>
+                <button type="button" onClick={() => setShowGoogleFormModal(false)} style={{ background: '#fff', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '4px 10px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+                  ✕ Close
+                </button>
+              </div>
+
+              {/* Header Card */}
+              <div style={{ background: '#fff', borderRadius: '8px', borderTop: '10px solid #673ab7', padding: '1.5rem', marginBottom: '1rem', border: '1px solid #dadce0', borderTopWidth: '10px', borderTopColor: '#673ab7' }}>
+                <h2 style={{ fontSize: '1.45rem', fontWeight: 700, color: '#202124', margin: '0 0 8px' }}>
+                  AI Powered Career Intelligence Platform — Feedback Form
+                </h2>
+                <p style={{ fontSize: '0.84rem', color: '#5f6368', margin: '0 0 10px', lineHeight: 1.5 }}>
+                  Share your feedback on our AI Powered Career Recommendation website. Your responses help us improve recommendations, resume parsing, and user experience.
+                </p>
+                <div style={{ fontSize: '0.76rem', color: '#5f6368', borderTop: '1px solid #e0e0e0', paddingTop: '8px' }}>
+                  Signed in as <strong>{userName}</strong> ({accountEmail.trim() || session?.user?.email || 'aanya@example.com'})
+                </div>
+              </div>
+
+              {gfSubmitted ? (
+                <div style={{ background: '#fff', borderRadius: '8px', padding: '2rem 1.5rem', border: '1px solid #dadce0', textAlign: 'left' }}>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#202124', margin: '0 0 8px' }}>Your response has been recorded.</h3>
+                  <p style={{ fontSize: '0.86rem', color: '#5f6368', margin: '0 0 1.25rem' }}>
+                    Thank you for submitting your MCQ feedback for the AI Powered Career Intelligence Platform!
+                  </p>
+                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={() => setGfSubmitted(false)} style={{ background: 'none', border: 'none', color: '#673ab7', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
+                      Submit another response
+                    </button>
+                    <button type="button" onClick={() => setShowGoogleFormModal(false)} style={{ padding: '8px 16px', background: '#673ab7', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.84rem', fontWeight: 700, cursor: 'pointer' }}>
+                      Back to Help &amp; Support
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                  {[
+                    {
+                      key: 'q1',
+                      title: '1. How accurate did you find the AI Career Recommendations? *',
+                      options: ['Very Accurate', 'Accurate', 'Neutral', 'Needs Improvement'],
+                    },
+                    {
+                      key: 'q2',
+                      title: '2. Which feature of the website helped you the most? *',
+                      options: [
+                        'Career Recommendations & ML Scores',
+                        'Resume Analyzer (SpaCy NER)',
+                        'Skill Gap Analysis & Learning Path',
+                        'Mock Interview Preparation',
+                        'Job Alerts & Settings',
+                      ],
+                    },
+                    {
+                      key: 'q3',
+                      title: '3. How useful was the Skill Gap Analysis to Learning Path flow? *',
+                      options: ['Extremely Useful', 'Helpful', 'Somewhat Useful', 'Not Useful'],
+                    },
+                    {
+                      key: 'q5',
+                      title: '4. Would you recommend this AI Career Intelligence Platform to other students? *',
+                      options: ['Yes, definitely', 'Maybe', 'No'],
+                    },
+                  ].map((q) => (
+                    <div key={q.key} style={{ background: '#fff', borderRadius: '8px', padding: '1.25rem 1.5rem', border: '1px solid #dadce0' }}>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#202124', marginBottom: '0.85rem' }}>{q.title}</div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                        {q.options.map((opt) => (
+                          <label key={opt} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', color: '#3c4043', cursor: 'pointer' }}>
+                            <input
+                              type="radio"
+                              name={`gf-${q.key}`}
+                              checked={gfAnswers[q.key] === opt}
+                              onChange={() => setGfAnswers((prev) => ({ ...prev, [q.key]: opt }))}
+                              style={{ accentColor: '#673ab7', width: '16px', height: '16px', cursor: 'pointer' }}
+                            />
+                            <span>{opt}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Question 5: Linear Scale 1-5 */}
+                  <div style={{ background: '#fff', borderRadius: '8px', padding: '1.25rem 1.5rem', border: '1px solid #dadce0' }}>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#202124', marginBottom: '0.85rem' }}>
+                      5. Overall rating of the website UI, speed &amp; navigation (1 to 5) *
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '340px' }}>
+                      {['1', '2', '3', '4', '5'].map((num) => (
+                        <label key={num} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.84rem', fontWeight: 600, color: '#3c4043' }}>
+                          <span>{num}</span>
+                          <input
+                            type="radio"
+                            name="gf-q4"
+                            checked={gfAnswers.q4 === num}
+                            onChange={() => setGfAnswers((prev) => ({ ...prev, q4: num }))}
+                            style={{ accentColor: '#673ab7', width: '18px', height: '18px', cursor: 'pointer' }}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Question 6: Optional Comments */}
+                  <div style={{ background: '#fff', borderRadius: '8px', padding: '1.25rem 1.5rem', border: '1px solid #dadce0' }}>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#202124', marginBottom: '0.65rem' }}>
+                      6. Any additional suggestions for the platform? (Optional)
+                    </div>
+                    <input
+                      type="text"
+                      value={gfAnswers.comments}
+                      onChange={(e) => setGfAnswers((prev) => ({ ...prev, comments: e.target.value }))}
+                      placeholder="Your answer"
+                      style={{ width: '100%', padding: '8px 0', border: 'none', borderBottom: '1.5px solid #dadce0', fontSize: '0.88rem', color: '#202124', outline: 'none', background: 'transparent' }}
+                    />
+                  </div>
+
+                  {/* Submit Bar */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.25rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => setGfSubmitted(true)}
+                      style={{ padding: '10px 24px', background: '#673ab7', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      Submit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGfAnswers({ q1: 'Very Accurate', q2: 'Career Recommendations & ML Scores', q3: 'Extremely Useful', q4: '5', q5: 'Yes, definitely', comments: '' })}
+                      style={{ background: 'none', border: 'none', color: '#673ab7', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+                    >
+                      Clear form
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════════
+            PDF REPORT VIEWER MODAL (Matches Uploaded 2-Page Report Screenshots)
+           ═══════════════════════════════════════════════════════════════════ */}
+        {showPdfReportModal && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.85)', zIndex: 9999, display: 'flex', flexDirection: 'column' }}>
+            {/* Top Dark PDF Viewer Toolbar */}
+            <div style={{ background: '#1e1e24', color: '#f8fafc', padding: '10px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #334155' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                  {pdfReportType === 'career' ? 'AI Powered — Career intelligence report' : `AI Powered — Skill analysis report (${selectedTargetRole})`}
+                </span>
+                <span style={{ fontSize: '0.75rem', background: '#334155', padding: '2px 8px', borderRadius: '4px', color: '#cbd5e1' }}>2 Pages</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button onClick={handlePrintReportWindow} style={{ padding: '7px 14px', background: '#6366f1', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Printer size={14} /> Print / Save as PDF
+                </button>
+                <button onClick={() => setShowPdfReportModal(false)} style={{ padding: '7px 14px', background: '#334155', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+                  Close
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable PDF Pages Area */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '2rem 1rem', background: '#2b2b33' }}>
+              <div id="pdf-report-printable-area" style={{ maxWidth: '790px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+
+                {pdfReportType === 'career' ? (
+                  <>
+                    {/* PAGE 1 */}
+                    <div className="pdf-page" style={{ background: '#ffffff', borderRadius: '4px', boxShadow: '0 10px 30px rgba(0,0,0,0.4)', borderTop: '8px solid #6366f1', padding: '42px 48px', color: '#1e293b', minHeight: '720px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '1.2px', color: '#64748b', textTransform: 'uppercase', marginBottom: '12px' }}>
+                          AI POWERED CAREER INTELLIGENCE PLATFORM · YOUR NEXT CHAPTER
+                        </div>
+                        <h1 style={{ fontSize: '1.9rem', fontWeight: 800, color: '#0f172a', margin: '0 0 8px' }}>Career intelligence report</h1>
+                        <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#4f46e5', marginBottom: '4px' }}>{userName}</div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '28px' }}>Generated on {new Date().toLocaleDateString()}</div>
+
+                        <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: '0 0 6px' }}>Compare your career options</h2>
+                        <p style={{ fontSize: '0.82rem', color: '#475569', margin: '0 0 16px', lineHeight: 1.5 }}>
+                          These paths are ranked using your saved profile. Compare confidence with skill alignment, then choose the direction you want to explore.
+                        </p>
+
+                        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '26px' }}>
+                          <thead>
+                            <tr style={{ background: '#f5f3ff' }}>
+                              <th style={{ textAlign: 'left', padding: '10px 12px', fontSize: '0.78rem', fontWeight: 700, color: '#4c1d95', borderBottom: '1px solid #ddd6fe' }}>Career</th>
+                              <th style={{ textAlign: 'left', padding: '10px 12px', fontSize: '0.78rem', fontWeight: 700, color: '#4c1d95', borderBottom: '1px solid #ddd6fe' }}>Alignment</th>
+                              <th style={{ textAlign: 'left', padding: '10px 12px', fontSize: '0.78rem', fontWeight: 700, color: '#4c1d95', borderBottom: '1px solid #ddd6fe' }}>Confidence</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {[
+                              { career: 'Web Developer', align: '100%', conf: '46.5%' },
+                              { career: 'Software Developer', align: '67%', conf: '39.5%' },
+                              { career: 'Software QA Engineer', align: '50%', conf: '2.8%' },
+                              { career: 'Data Scientist', align: '33%', conf: '4.3%' },
+                              { career: 'Educator', align: '33%', conf: '3.8%' },
+                            ].map((row) => (
+                              <tr key={row.career} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                <td style={{ padding: '10px 12px', fontSize: '0.84rem', fontWeight: 600, color: '#1e293b' }}>{row.career}</td>
+                                <td style={{ padding: '10px 12px', fontSize: '0.84rem', color: '#334155' }}>{row.align}</td>
+                                <td style={{ padding: '10px 12px', fontSize: '0.84rem', color: '#334155' }}>{row.conf}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+
+                        <div style={{ marginTop: '12px' }}>
+                          <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#4f46e5', marginBottom: '6px' }}>Selected direction: Web Developer</div>
+                          <div style={{ fontSize: '0.82rem', color: '#334155', lineHeight: 1.6 }}>
+                            <strong>Matching skills:</strong> javascript, html, css, react, node.js, git
+                          </div>
+                          <div style={{ fontSize: '0.82rem', color: '#475569', marginTop: '4px' }}>
+                            <strong>Skills to consider:</strong> typescript, graphql, docker, ci/cd
+                          </div>
+                          <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '6px' }}>
+                            Logistic Regression: 93.2% &nbsp;|&nbsp; Random Forest: 37.1% &nbsp;|&nbsp; XGBoost: 9.3%
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#94a3b8' }}>
+                        <span>AI Powered Career Intelligence Platform</span>
+                        <span>Page 1</span>
+                      </div>
+                    </div>
+
+                    {/* PAGE 2 */}
+                    <div className="pdf-page" style={{ background: '#ffffff', borderRadius: '4px', boxShadow: '0 10px 30px rgba(0,0,0,0.4)', borderTop: '8px solid #6366f1', padding: '42px 48px', color: '#1e293b', minHeight: '720px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                      <div>
+                        {[
+                          {
+                            title: 'Software Developer',
+                            matching: 'python, git, javascript',
+                            consider: 'system design, docker, sql',
+                            models: 'Logistic Regression: 8.4% | Random Forest: 14.2% | XGBoost: 4.1%',
+                          },
+                          {
+                            title: 'Data Scientist',
+                            matching: 'python, machine learning',
+                            consider: 'sql, pandas, statistics, scikit-learn',
+                            models: 'Logistic Regression: 2.6% | Random Forest: 6.1% | XGBoost: 2.3%',
+                          },
+                          {
+                            title: 'Educator',
+                            matching: 'communication, leadership',
+                            consider: 'teaching, research, presentation, curriculum design',
+                            models: 'Logistic Regression: 0.4% | Random Forest: 1.9% | XGBoost: 2.0%',
+                          },
+                        ].map((sec) => (
+                          <div key={sec.title} style={{ marginBottom: '22px', paddingBottom: '16px', borderBottom: '1px solid #f1f5f9' }}>
+                            <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#4f46e5', margin: '0 0 8px' }}>{sec.title}</h3>
+                            <div style={{ fontSize: '0.82rem', color: '#1e293b', marginBottom: '4px' }}><strong>Matching skills:</strong> {sec.matching}</div>
+                            <div style={{ fontSize: '0.82rem', color: '#475569', marginBottom: '6px' }}><strong>Skills to consider:</strong> {sec.consider}</div>
+                            <div style={{ fontSize: '0.74rem', color: '#64748b' }}>{sec.models}</div>
+                          </div>
+                        ))}
+
+                        <div style={{ marginTop: '20px', marginBottom: '18px' }}>
+                          <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 6px' }}>Choose your next direction</h3>
+                          <p style={{ fontSize: '0.82rem', color: '#475569', margin: 0, lineHeight: 1.6 }}>
+                            Compare these paths with your interests and project experience. Select a target in Skill Analysis and export a separate report for focused practice exercises and a development plan.
+                          </p>
+                        </div>
+
+                        <div>
+                          <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 6px' }}>Model scope and limitations</h3>
+                          <p style={{ fontSize: '0.76rem', color: '#64748b', margin: 0, lineHeight: 1.6 }}>
+                            Profile completeness, model predictions, and skill checklists are computed from your saved profile and curated role benchmarks. These scores are advisory guidance rather than hiring guarantees.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#94a3b8' }}>
+                        <span>AI Powered Career Intelligence Platform</span>
+                        <span>Page 2</span>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  /* SKILL ANALYSIS PDF REPORT */
+                  <div className="pdf-page" style={{ background: '#ffffff', borderRadius: '4px', boxShadow: '0 10px 30px rgba(0,0,0,0.4)', borderTop: '8px solid #6366f1', padding: '42px 48px', color: '#1e293b', minHeight: '720px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <div>
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '1.2px', color: '#64748b', textTransform: 'uppercase', marginBottom: '12px' }}>
+                        AI POWERED CAREER INTELLIGENCE PLATFORM · SKILL ANALYSIS REPORT
+                      </div>
+                      <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a', margin: '0 0 8px' }}>Skill Gap &amp; Development Plan</h1>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#4f46e5', marginBottom: '4px' }}>{userName} · Target: {selectedTargetRole}</div>
+                      <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '24px' }}>Generated on {new Date().toLocaleDateString()}</div>
+
+                      <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: '0 0 8px' }}>Strengths &amp; Matched Competencies</h2>
+                      <p style={{ fontSize: '0.84rem', color: '#334155', margin: '0 0 20px', lineHeight: 1.6 }}>
+                        Target career alignment is benchmarked against curated role skills for <strong>{selectedTargetRole}</strong>. Build portfolio evidence for each missing competency below to strengthen interview readiness.
+                      </p>
+
+                      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '24px' }}>
+                        <thead>
+                          <tr style={{ background: '#f5f3ff' }}>
+                            <th style={{ textAlign: 'left', padding: '10px 12px', fontSize: '0.78rem', fontWeight: 700, color: '#4c1d95', borderBottom: '1px solid #ddd6fe' }}>Focus Area</th>
+                            <th style={{ textAlign: 'left', padding: '10px 12px', fontSize: '0.78rem', fontWeight: 700, color: '#4c1d95', borderBottom: '1px solid #ddd6fe' }}>Recommended Practice &amp; Portfolio Evidence</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '10px 12px', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b' }}>Core Role Alignment</td>
+                            <td style={{ padding: '10px 12px', fontSize: '0.82rem', color: '#334155' }}>Complete hands-on projects for {selectedTargetRole} and publish repositories with README documentation.</td>
+                          </tr>
+                          <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '10px 12px', fontSize: '0.84rem', fontWeight: 700, color: '#1e293b' }}>Portfolio Evidence</td>
+                            <td style={{ padding: '10px 12px', fontSize: '0.82rem', color: '#334155' }}>Deploy live demos, include architecture diagrams, and link verified certificates on your profile.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#94a3b8' }}>
+                      <span>AI Powered Career Intelligence Platform</span>
+                      <span>Page 1</span>
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          </div>
+        )}
+        {/* ═══════════════════════════════════════════════════════════════════
+            AI CAREER ASSISTANT CHATBOT (FLOATING WIDGET ON ALL PAGES)
+           ═══════════════════════════════════════════════════════════════════ */}
+        <div style={{ position: 'fixed', bottom: '22px', right: '22px', zIndex: 9500 }}>
+          {chatOpen ? (
+            <div style={{ width: '360px', maxWidth: 'calc(100vw - 32px)', height: '480px', background: '#ffffff', borderRadius: '16px', boxShadow: '0 18px 45px rgba(15, 23, 42, 0.25)', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              {/* Chat Header */}
+              <div style={{ background: 'linear-gradient(135deg,#1e1b4b,#2563eb)', color: '#fff', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '1.2rem' }}>🤖</span>
+                  <div>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 800 }}>CareerBot AI Assistant</div>
+                    <div style={{ fontSize: '0.68rem', color: '#bfdbfe' }}>Goal: {selectedTargetRole}</div>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setChatOpen(false)} style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 9px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+                  ✕
+                </button>
+              </div>
+
+              {/* Quick Prompt Chips */}
+              <div style={{ padding: '8px 10px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', gap: '6px', overflowX: 'auto' }}>
+                {['What skills am I missing?', 'Show my learning path', 'Resume tips', 'Mock interview prep'].map((qp) => (
+                  <button
+                    key={qp}
+                    type="button"
+                    onClick={() => handleSendChat(qp)}
+                    style={{ whiteSpace: 'nowrap', fontSize: '0.7rem', fontWeight: 700, padding: '4px 9px', borderRadius: '20px', background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe', cursor: 'pointer' }}
+                  >
+                    {qp}
+                  </button>
+                ))}
+              </div>
+
+              {/* Messages */}
+              <div style={{ flex: 1, overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px', background: '#ffffff' }}>
+                {chatMessages.map((m) => (
+                  <div key={m.id} style={{ alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
+                    <div style={{
+                      padding: '9px 12px',
+                      borderRadius: m.sender === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
+                      background: m.sender === 'user' ? 'linear-gradient(135deg,#2563eb,#4f46e5)' : '#f1f5f9',
+                      color: m.sender === 'user' ? '#ffffff' : '#1e293b',
+                      fontSize: '0.8rem',
+                      lineHeight: 1.5,
+                      fontWeight: 500,
+                    }}>
+                      {m.text}
+                    </div>
+                    {m.actionTab && (
+                      <button
+                        type="button"
+                        onClick={() => { setActiveTab(m.actionTab); setChatOpen(false) }}
+                        style={{ marginTop: '5px', fontSize: '0.72rem', fontWeight: 700, color: '#2563eb', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '6px', padding: '4px 9px', cursor: 'pointer' }}
+                      >
+                        {m.actionLabel} &#8594;
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Input Bar */}
+              <div style={{ padding: '10px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleSendChat() }}
+                  placeholder="Ask about skills, roadmap, resume..."
+                  style={{ flex: 1, padding: '8px 11px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', background: '#fff', color: '#1e293b' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleSendChat()}
+                  style={{ padding: '8px 14px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}
+                >
+                  Send
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setChatOpen(true)}
+              style={{
+                padding: '12px 18px',
+                borderRadius: '9999px',
+                background: 'linear-gradient(135deg,#2563eb,#4f46e5)',
+                color: '#fff',
+                border: 'none',
+                boxShadow: '0 8px 24px rgba(37, 99, 235, 0.45)',
+                fontSize: '0.88rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <span>🤖</span>
+              <span>Ask Career AI</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )

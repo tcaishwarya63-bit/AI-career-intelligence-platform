@@ -9,15 +9,15 @@
   --sidebar-text: #94a3b8;
   --sidebar-text-active: #ffffff;
   
-  --bg-page: #0b0f19;
-  --bg-card: #111827;
-  --bg-card-hover: #1f2937;
-  --border: #1f293d;
-  --border-light: #28354f;
+  --bg-page: #ffffff;
+  --bg-card: #f8fafc;
+  --bg-card-hover: #f1f5f9;
+  --border: #e2e8f0;
+  --border-light: #cbd5e1;
   
-  --text-primary: #f9fafb;
-  --text-secondary: #9ca3af;
-  --text-muted: #64748b;
+  --text-primary: #0f172a;
+  --text-secondary: #1e293b;
+  --text-muted: #374151;
   
   --success: #10b981;
   --warning: #f59e0b;
@@ -25,8 +25,8 @@
 
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
-  font-weight: 400;
-  color-scheme: dark;
+  font-weight: 500;
+  color-scheme: light;
   color: var(--text-primary);
   background-color: var(--bg-page);
   -webkit-font-smoothing: antialiased;
@@ -41,9 +41,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
-              radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
-              var(--bg-page);
+  background: #ffffff;
   color: var(--text-primary);
   overflow-x: hidden;
 }
