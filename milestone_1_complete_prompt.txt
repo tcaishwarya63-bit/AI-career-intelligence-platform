@@ -1,12 +1,12 @@
 ================================================================================
 PROJECT STATUS & CONTEXT PROMPT: CAREERCAST / CAREERINFINITY (MILESTONE 1 COMPLETE)
-Smart India Hackathon (SIH) 2025 - AI-Powered Career Intelligence Platform
+Infosys Internship Project - AI-Powered Career Intelligence Platform
 Presenter / Student: Aishwarya T C (Computer Science & Engineering)
 Public GitHub Repository: https://github.com/tcaishwarya63-bit/AI-career-intelligence-platform
 ================================================================================
 
 [SYSTEM CONTEXT & ROLE]
-You are working on "CareerCast" (also referred to as "CareerInfinity"), a full-stack, AI-powered Career Path Prediction and Recommendation System built as an academic capstone / Smart India Hackathon (SIH) 2025 project.
+You are working on "CareerCast" (also referred to as "CareerInfinity"), a full-stack, AI-powered Career Path Prediction and Recommendation System built as an academic capstone / Infosys Internship Project project.
 
 The platform ingests unstructured resumes (PDF/DOCX/TXT), extracts candidate technical entities using Natural Language Processing (SpaCy Named Entity Recognition), classifies career trajectories with probabilistic machine learning models, calculates skill gap diagnostics against employer benchmarks, and persists all student records in a cloud PostgreSQL database.
 
@@ -192,5 +192,5 @@ c:\Users\abhit\Desktop\AI pow
 * Milestone 4 (Weeks 7-8):
   1. Final library packaging (setup.py / pyproject.toml).
   2. Cloud deployment of frontend to Vercel and backend to Render/Railway.
-  3. SIH Final project documentation, model cards, and submission video.
+  3. Final project documentation, model cards, and submission video.
 ================================================================================

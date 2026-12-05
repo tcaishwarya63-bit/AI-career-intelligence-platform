@@ -1140,7 +1140,7 @@ export default function App() {
 
   // Function to load all user data from Supabase Cloud Database
   const loadUserData = async (userId) => {
-    if (!isSupabaseConfigured || !userId || userId === 'sih-demo-user' || userId === 'demo-user-123') return
+    if (!isSupabaseConfigured || !userId || userId === 'demo-student-user' || userId === 'demo-user-123') return
     try {
       // 1. Fetch Profile
       const { data: prof, error: profErr } = await supabase
@@ -1294,7 +1294,7 @@ export default function App() {
     recordLoginTiming('Chrome on Windows 11')
     setSession({
       user: {
-        id: 'sih-demo-user',
+        id: 'demo-student-user',
         email: 'aanya.it@careerintel.ai',
         user_metadata: { full_name: 'Aanya' }
       }
@@ -1304,7 +1304,7 @@ export default function App() {
   // Save Candidate Profile into Supabase 'profiles' table
   const handleSaveProfile = async () => {
     if (!session?.user?.id) return
-    if (session.user.id === 'sih-demo-user' || session.user.id === 'demo-user-123') {
+    if (session.user.id === 'demo-student-user' || session.user.id === 'demo-user-123') {
       setDbStatusMsg('Demo mode: Profile updated in local session. Sign up to sync with cloud database!')
       setTimeout(() => setDbStatusMsg(''), 4000)
       return
@@ -1336,7 +1336,7 @@ export default function App() {
 
   // Record prediction into Supabase 'predictions' table
   const savePredictionToDb = async (preds) => {
-    if (!session?.user?.id || session.user.id === 'sih-demo-user' || session.user.id === 'demo-user-123' || !preds?.length) return
+    if (!session?.user?.id || session.user.id === 'demo-student-user' || session.user.id === 'demo-user-123' || !preds?.length) return
     try {
       const top = preds[0]
       await supabase.from('predictions').insert({
@@ -1472,7 +1472,7 @@ export default function App() {
           setTimeout(() => setDbStatusMsg(''), 5000)
 
           // Record in Supabase database
-          if (session?.user?.id && session.user.id !== 'sih-demo-user' && session.user.id !== 'demo-user-123') {
+          if (session?.user?.id && session.user.id !== 'demo-student-user' && session.user.id !== 'demo-user-123') {
             try {
               const skillsArr = data.extracted_entities?.skills || currentSkills.split(',').map(s => s.trim()).filter(Boolean)
               const rolesArr = data.extracted_entities?.roles || [currentRole]

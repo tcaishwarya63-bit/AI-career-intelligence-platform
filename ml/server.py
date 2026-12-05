@@ -18,7 +18,7 @@ from resume_parser import ResumeParser
 
 app = FastAPI(
     title="CareerCast AI Engine API",
-    description="NLP-Powered Career Path Prediction & Recommendation System (SIH 2025)",
+    description="NLP-Powered Career Path Prediction & Recommendation System (Infosys Internship Project)",
     version="1.0.0"
 )
 

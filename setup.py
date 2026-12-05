@@ -5,7 +5,7 @@ setup(
     version="1.0.0",
     author="Aishwarya T C",
     author_email="tcaishwarya63@gmail.com",
-    description="AI-Powered Career Intelligence & Path Prediction Platform (SIH 2025)",
+    description="AI-Powered Career Intelligence & Path Prediction Platform (Infosys Internship Project)",
     long_description=open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
     url="https://github.com/tcaishwarya63-bit/AI-career-intelligence-platform",

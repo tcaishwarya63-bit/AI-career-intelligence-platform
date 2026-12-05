@@ -1,4 +1,4 @@
-# 🏆 Smart India Hackathon (SIH 2025) Final Project Submission
+# 🏆 AI Powered Career Intelligence Platform (Infosys Internship Project) Final Project Submission
 
 ## Project Title
 **CareerCast: AI-Powered Career Path Prediction and Recommendation System**

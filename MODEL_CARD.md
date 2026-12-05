@@ -4,7 +4,7 @@
 - **Model Name:** CareerCast Career Path Classifier & Trajectory Engine
 - **Version:** 1.0.0
 - **Model Type:** Supervised Multi-Class Classifier + NLP Entity Extractor
-- **Developers:** Aishwarya T C (SIH 2025 Team)
+- **Developers:** Aishwarya T C (Infosys Internship Project)
 - **Primary Frameworks:** scikit-learn, SpaCy (`en_core_web_sm`), XGBoost, FastAPI
 
 ---

@@ -11,7 +11,7 @@ authors = [
     { name = "Aishwarya T C", email = "tcaishwarya63@gmail.com" }
 ]
 license = { text = "MIT" }
-keywords = ["career-prediction", "nlp", "spacy", "machine-learning", "smart-india-hackathon", "sih2025"]
+keywords = ["career-prediction", "nlp", "spacy", "machine-learning", "infosys-internship", "career-intelligence"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Education",

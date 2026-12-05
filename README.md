@@ -7,7 +7,7 @@
 ![Supabase](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E.svg)
 ![Target Accuracy](https://img.shields.io/badge/Model%20Accuracy-Pass%20(%E2%89%A565%25)-brightgreen.svg)
 
-An intelligent, data-driven career counseling, trajectory prediction, and progression platform built for students and job seekers. Designed for the **Smart India Hackathon (SIH) 2025** initiative.
+An intelligent, data-driven career counseling, trajectory prediction, and progression platform built for students and job seekers. Built as an **Infosys Internship Project** for AI-powered career intelligence.
 
 ---
 
