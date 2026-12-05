@@ -1,0 +1,51 @@
+================================================================================
+PROJECT STATUS & CONTEXT PROMPT: AI POWERED CAREER INTELLIGENCE PLATFORM (MILESTONE 3 COMPLETE)
+Public GitHub Repository: https://github.com/tcaishwarya63-bit/AI-career-intelligence-platform
+================================================================================
+
+[SYSTEM CONTEXT & ROLE]
+You are working on the "AI Powered Career Intelligence Platform". Milestone 3 focuses on Platform Reliability, Security, User Experience, Interactive Support, Light/Dark Theming, AI Assistant Integration, and Automated CI/CD.
+
+--------------------------------------------------------------------------------
+1. MILESTONE 3 DELIVERABLES -> 100% COMPLETED & VERIFIED
+--------------------------------------------------------------------------------
+
+1. Enhanced Authentication, Settings & Security Module:
+   - File: src/App.jsx (Settings tab -> Account & Security sub-tabs)
+   - Account Settings:
+     * Profile photo upload (FileReader live avatar preview)
+     * Personal Details (Full Name, Email, Mobile Number, Target Role with 12 presets + "Others" custom role input)
+     * College Details (College Name, Degree/Course, Specialization, Year Pursuing, Graduation Year, CGPA, Roll No., Academic Bio)
+   - Security Settings:
+     * Stacked password change fields with live 5-rule Password Strength Indicator (8+ chars, lowercase a-z, uppercase A-Z, numbers 0-9, symbols)
+     * Login Session Management & Website Login/Logout Timings table (persisted in localStorage)
+     * Working individual Revoke & Revoke All Other Sessions controls
+     * Notification Alerts toggles & Platform Theme selector
+
+2. Help & Support Hub:
+   - File: src/App.jsx (Help & Support tab)
+   - Searchable Interactive FAQ Accordion
+   - Submit a Support Ticket form + Live expandable My Support Tickets list (View Details, Mark as Resolved / Reopen)
+   - Contact & Support Channels with direct Gmail Compose link
+   - Share Your Feedback form (1-5 star rating, website questions, optional comments) + Direct Google Form MCQ Survey Modal
+   - Terms & Policies cards
+
+3. Light & Dark Theme Toggle + Global Search Bar:
+   - Files: src/App.jsx, src/App.css
+   - Upper header Light/Dark mode toggle with full CSS variable & contrast overrides across all tabs, notifications (soft green recent / soft red expired), and bell dropdown.
+   - Live Top Search Bar matching across Pages, Career Roles, Jobs, and Skills.
+
+4. Floating AI Career Assistant Chatbot (CareerBot AI):
+   - File: src/App.jsx
+   - Context-aware floating chat widget on all pages with quick-prompt chips and one-click tab navigation.
+
+5. Automated CI/CD Pipeline:
+   - File: .github/workflows/
+   - Automated testing, linting, and build verification on push.
+
+--------------------------------------------------------------------------------
+2. VERIFICATION
+--------------------------------------------------------------------------------
+- Vite production build (`npm run build`): PASSED (0 errors)
+- GitHub Repository: https://github.com/tcaishwarya63-bit/AI-career-intelligence-platform
+================================================================================

@@ -1,0 +1,35 @@
+================================================================================
+PROJECT STATUS & CONTEXT PROMPT: AI POWERED CAREER INTELLIGENCE PLATFORM (MILESTONE 4 COMPLETE)
+Public GitHub Repository: https://github.com/tcaishwarya63-bit/AI-career-intelligence-platform
+================================================================================
+
+[SYSTEM CONTEXT & ROLE]
+You are working on the "AI Powered Career Intelligence Platform". Milestone 4 completes Production Packaging, Cloud Deployment Readiness, Client-Side Resilience, and End-to-End Platform Integration.
+
+--------------------------------------------------------------------------------
+1. MILESTONE 4 DELIVERABLES -> 100% COMPLETED & VERIFIED
+--------------------------------------------------------------------------------
+
+1. Production Packaging & Deployment Configuration:
+   - Files: pyproject.toml, vercel.json, MODEL_CARD.md, README.md
+   - Python ML package configuration (`pyproject.toml`) for CLI & batch inference support.
+   - Vercel frontend deployment configuration (`vercel.json`) for production hosting.
+   - Documented model cards, limitations, and evaluation benchmarks (`MODEL_CARD.md`).
+
+2. Client-Side Résumé Extraction Fallback (Offline Resilience):
+   - File: src/App.jsx (extractResumeLocally, handleFileUpload)
+   - Automatically extracts Technical & Soft Skills, Roles, Degree, Branch/Specialization, Graduation Year, Email, Phone Number, and Certifications from uploaded PDF/DOCX/TXT files directly in the browser when the FastAPI backend is offline.
+   - Integrated seamlessly into both My Profile and Resume Analyzer.
+
+3. Complete End-to-End Dashboard & Interactive Workflows:
+   - Dashboard: Career Match Score, clickable stat cards (Skills Learned, Certifications, Mock Interviews, Profile Strength), Daily Goal tracker, Question of the Day, Hot Jobs Today, Weekly Activity chart, Upcoming Placement Drive (Apply Now), Continue Learning, Model Scores, and Career Snapshot.
+   - Interview Preparation: Multi-domain mock interview simulator (MCQ, Fill-up, Coding, Conceptual) with live timer, evaluation scoring, and My Progress trend chart.
+   - Notifications: Automatic date-based expiration sorting (soft light green for recent/active opportunities, soft light red for expired deadlines).
+
+--------------------------------------------------------------------------------
+2. VERIFICATION
+--------------------------------------------------------------------------------
+- Vite production build (`npm run build`): PASSED (0 errors)
+- All branches (`main`, `milestone-1`, `milestone-2`, `milestone-3`, `milestone-4`) synced to GitHub.
+- GitHub Repository: https://github.com/tcaishwarya63-bit/AI-career-intelligence-platform
+================================================================================
