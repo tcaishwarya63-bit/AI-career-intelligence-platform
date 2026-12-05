@@ -31,6 +31,12 @@ An intelligent, data-driven career counseling, trajectory prediction, and progre
   3. `tests/test_api.py`: FastAPI `/predict`, `/gap-report`, and `/` health check endpoints.
 - **Frontend Build Validation:** Automated `npm run build` verification in CI.
 
+### ✅ Milestone 4 (Weeks 7–8): Production Packaging, AI Assistant & Full Platform Polish
+- **Production Packaging & Deployment:** Configured `pyproject.toml`, `vercel.json`, `MODEL_CARD.md`, and `PROJECT_FINAL_SUBMISSION.md` for cloud deployment and batch inference.
+- **Client-Side Résumé Extraction Fallback:** Browser-based résumé parsing (`extractResumeLocally`) auto-extracts skills, roles, degree, specialization, graduation year, and certifications in **My Profile** & **Resume Analyzer** even when the backend is offline.
+- **Skill Gap ↔ Learning Path Sync & 2-Page PDF Reports:** Dynamically syncs missing skills across 12+ target career roles into **Learning Path** with live progress tracking and printable 2-page PDF Career Intelligence & Skill Gap reports.
+- **Full UX, Security & Support Suite:** Added **Light/Dark Theme** toggle, live global **Search Bar**, **Settings (Account & Security)** with 5-rule password validation and login/logout timings, **Help & Support** (FAQs, clickable tickets, Gmail link, 5-star & Google Form MCQ feedback), and a floating **CareerBot AI Assistant** chatbot.
+
 ---
 
 ## 🛠️ Technology Stack
